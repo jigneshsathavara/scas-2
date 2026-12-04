@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+        <h2 class="panel-title" style="font-size: 1.5rem; font-weight: 700;">Pre-Test & Post-Test Analytics</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
+            Formative baseline vs. summative concept mastery evaluation across course syllabus units
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="{{ url_for('student.download_assessment_report') }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">
+            <i data-lucide="download"></i>
+            <span>Export CSV</span>
+        </a>
+    </div>
+</div>
+
+<div class="card-grid" style="margin-bottom: 1.5rem;">
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Baseline Pre-Test Avg</h3>
+            <div class="value" style="color: var(--accent-primary);">{{ avg_pre }}%</div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ pre_count }} Units Attempted</p>
+        </div>
+        <div class="metric-icon indigo">
+            <i data-lucide="clipboard-list"></i>
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Mastery Post-Test Avg</h3>
+            <div class="value" style="color: var(--color-success);">{{ avg_post }}%</div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ post_count }} Units Completed</p>
+        </div>
+        <div class="metric-icon success">
+            <i data-lucide="award"></i>
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Hake's Normalized Gain (g)</h3>
+            <div class="value" style="color: {% if avg_norm_gain >= 0.7 %}var(--color-success){% elif avg_norm_gain >= 0.3 %}var(--accent-primary){% else %}var(--color-warning){% endif %};">
+                {{ avg_norm_gain }}
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ overall_gain_badge }}</p>
+        </div>
+        <div class="metric-icon {% if avg_norm_gain >= 0.7 %}success{% elif avg_norm_gain >= 0.3 %}indigo{% else %}warning{% endif %}">
+            <i data-lucide="trending-up"></i>
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Cognitive Mastery Level</h3>
+            <div class="value" style="font-size: 1.25rem; color: var(--text-primary); margin-top: 0.25rem;">
+                {{ overall_mastery }}
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">VTU MCA Pedagogy Outcome</p>
+        </div>
+        <div class="metric-icon indigo">
+            <i data-lucide="sparkles"></i>
+        </div>
+    </div>
+</div>
+
+<div class="panel" style="background: rgba(139, 92, 246, 0.05); border-left: 4px solid var(--accent-primary); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; border-radius: 8px;">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+        <i data-lucide="info" style="color: var(--accent-primary);"></i>
+        <h4 style="font-weight: 700; color: var(--accent-primary); font-size: 0.95rem;">Hake's Normalized Learning Gain Formula</h4>
+    </div>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+        Normalized Gain quantitatively evaluates actual learning achieved relative to the maximum possible learning:
+        <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; color: var(--text-primary); font-weight: 600;">g = (Post% - Pre%) / (100% - Pre%)</code>.
+        Categories: <strong>High Gain (&ge; 0.70)</strong> &bull; <strong>Medium Gain (0.30 - 0.69)</strong> &bull; <strong>Low Gain (&lt; 0.30)</strong>.
+    </p>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="panel" style="padding: 1.5rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px;">
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="bar-chart-2" style="color: var(--accent-primary);"></i>
+            <span>Unit-Wise Pre-Test vs Post-Test Growth</span>
+        </h3>
+        <div style="height: 280px; position: relative;">
+            <canvas id="prePostChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="panel" style="padding: 1.5rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px;">
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="activity" style="color: var(--accent-primary);"></i>
+            <span>Normalized Gain (g %)</span>
+        </h3>
+        <div style="height: 280px; position: relative;">
+            <canvas id="gainRadarChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="panel" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; overflow: hidden;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="layers" style="color: var(--accent-primary);"></i>
+            <span>Curriculum Unit Diagnostic Ledger</span>
+        </h3>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Continuous Unit-Wise Formative Tracking</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="styled-table" style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                    <th style="padding: 10px 12px;">Subject & Unit</th>
+                    <th style="padding: 10px 12px;">Pre-Test (Baseline)</th>
+                    <th style="padding: 10px 12px;">Post-Test (Mastery)</th>
+                    <th style="padding: 10px 12px;">Absolute Gain (&Delta;)</th>
+                    <th style="padding: 10px 12px;">Hake Gain (g)</th>
+                    <th style="padding: 10px 12px;">Concept Band</th>
+                    <th style="padding: 10px 12px; text-align: right;">Action / Quiz Portal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in unit_rows %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 12px;">
+                        <div style="font-weight: 600; color: var(--text-primary);">{{ r.unit_title }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ r.subject.code }} &bull; {{ r.subject.name }}</div>
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if r.pre_test %}
+                            <span style="font-weight: 700; color: var(--text-primary);">{{ r.pre_test.score }} / 25</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">({{ r.pre_pct }}%)</span>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-style: italic;">Not Attempted</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if r.post_test %}
+                            <span style="font-weight: 700; color: var(--color-success);">{{ r.post_test.score }} / 25</span>
+                            <span style="font-size: 0.75rem; color: var(--color-success);">({{ r.post_pct }}%)</span>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-style: italic;">Pending Post-Test</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if r.abs_gain is not none %}
+                            <span style="font-weight: 700; color: {% if r.abs_gain > 0 %}var(--color-success){% elif r.abs_gain == 0 %}var(--text-secondary){% else %}var(--color-danger){% endif %};">
+                                {% if r.abs_gain > 0 %}+{% endif %}{{ r.abs_gain }}%
+                            </span>
+                        {% else %}
+                            <span style="color: var(--text-secondary);">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if r.norm_gain is not none %}
+                            <div style="font-weight: 700;">{{ r.norm_gain }}</div>
+                            <div style="font-size: 0.75rem; color: {% if r.badge_class == 'success' %}var(--color-success){% elif r.badge_class == 'indigo' %}var(--accent-primary){% elif r.badge_class == 'warning' %}var(--color-warning){% else %}var(--color-danger){% endif %}; font-weight: 600;">
+                                {{ r.gain_label }}
+                            </div>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-size: 0.8rem;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if r.post_test %}
+                            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">
+                                {{ r.post_test.mastery_level }}
+                            </span>
+                        {% elif r.pre_test %}
+                            <span class="badge" style="background: rgba(139, 92, 246, 0.12); color: var(--accent-primary); border: 1px solid rgba(139, 92, 246, 0.25); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">
+                                Baseline: {{ r.pre_test.mastery_level }}
+                            </span>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">Unassessed</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; text-align: right;">
+                        <div style="display: inline-flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a href="{{ url_for('student.take_test', subject_id=r.subject.id, unit_number=r.unit_number, test_type='pre-test') }}" 
+                               class="btn-secondary" 
+                               style="padding: 0.35rem 0.65rem; font-size: 0.75rem; text-decoration: none; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                <i data-lucide="play" style="width: 12px; height: 12px;"></i>
+                                <span>{% if r.pre_test %}Retake Pre{% else %}Take Pre-Test{% endif %}</span>
+                            </a>
+                            <a href="{{ url_for('student.take_test', subject_id=r.subject.id, unit_number=r.unit_number, test_type='post-test') }}" 
+                               class="btn-primary" 
+                               style="padding: 0.35rem 0.65rem; font-size: 0.75rem; text-decoration: none; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                <i data-lucide="check-square" style="width: 12px; height: 12px;"></i>
+                                <span>{% if r.post_test %}Retake Post{% else %}Take Post-Test{% endif %}</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctxBar = document.getElementById('prePostChart').getContext('2d');
+    const barLabels = {{ chart_labels | tojson }};
+    const preData = {{ chart_pre_scores | tojson }};
+    const postData = {{ chart_post_scores | tojson }};
+
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: barLabels,
+            datasets: [
+                {
+                    label: 'Pre-Test Score (%)',
+                    data: preData,
+                    backgroundColor: 'rgba(139, 92, 246, 0.65)',
+                    borderColor: 'rgba(139, 92, 246, 1)',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                },
+                {
+                    label: 'Post-Test Score (%)',
+                    data: postData,
+                    backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { callback: v => v + '%' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `${ctx.dataset.label}: ${ctx.raw}%`
+                    }
+                }
+            }
+        }
+    });
+
+    const ctxRadar = document.getElementById('gainRadarChart').getContext('2d');
+    const gainData = {{ chart_gain_scores | tojson }};
+
+    new Chart(ctxRadar, {
+        type: 'bar',
+        data: {
+            labels: barLabels,
+            datasets: [{
+                label: 'Normalized Gain (g %)',
+                data: gainData,
+                backgroundColor: gainData.map(val => val >= 70 ? 'rgba(16, 185, 129, 0.75)' : (val >= 30 ? 'rgba(139, 92, 246, 0.75)' : 'rgba(245, 158, 11, 0.75)')),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { callback: v => v + '%' },
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                },
+                y: {
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+

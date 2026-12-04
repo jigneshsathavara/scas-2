@@ -1,6 +1,3 @@
-"""
-Generate interactive HTML suite for SCAS Input Design & Output Design
-"""
 
 import os
 

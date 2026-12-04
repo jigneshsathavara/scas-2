@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel-header" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 class="panel-title" style="font-size: 1.5rem; font-weight: 700;">Record Assessment Scores</h2>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
+                Directly input or batch update Pre-Test (baseline) or Post-Test (mastery) marks for your students
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('faculty.assessment_analytics', subject_id=selected_subject.id if selected_subject else 1, unit_number=unit_number) }}" class="btn-secondary" style="text-decoration: none; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Analytics</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<form method="POST">
+    <div class="panel" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="sliders" style="color: var(--accent-primary);"></i>
+            <span>Assessment Target Configuration</span>
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem;">
+            <div>
+                <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; text-transform: uppercase;">
+                    Course Subject
+                </label>
+                <select name="subject_id" onchange="window.location.href='{{ url_for('faculty.record_assessment') }}?subject_id=' + this.value + '&unit_number={{ unit_number }}&test_type={{ test_type }}'" style="width: 100%; padding: 0.6rem 0.85rem; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;">
+                    {% for sub in subjects %}
+                    <option value="{{ sub.id }}" {% if selected_subject and selected_subject.id == sub.id %}selected{% endif %}>
+                        {{ sub.code }} — {{ sub.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; text-transform: uppercase;">
+                    Syllabus Unit
+                </label>
+                <select name="unit_number" onchange="window.location.href='{{ url_for('faculty.record_assessment') }}?subject_id={{ selected_subject.id }}&unit_number=' + this.value + '&test_type={{ test_type }}'" style="width: 100%; padding: 0.6rem 0.85rem; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;">
+                    {% for u in units %}
+                    <option value="{{ u.unit_number }}" {% if u.unit_number == unit_number %}selected{% endif %}>
+                        {{ u.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; text-transform: uppercase;">
+                    Assessment Type
+                </label>
+                <select name="test_type" onchange="window.location.href='{{ url_for('faculty.record_assessment') }}?subject_id={{ selected_subject.id }}&unit_number={{ unit_number }}&test_type=' + this.value" style="width: 100%; padding: 0.6rem 0.85rem; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;">
+                    <option value="pre-test" {% if test_type == 'pre-test' %}selected{% endif %}>Pre-Test (Diagnostic Baseline)</option>
+                    <option value="post-test" {% if test_type == 'post-test' %}selected{% endif %}>Post-Test (Summative Mastery)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; overflow: hidden;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="edit" style="color: var(--accent-primary);"></i>
+                <span>Enter Marks (Scale: 0.0 to 25.0 Marks)</span>
+            </h3>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Leave blank to retain unattempted state</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="styled-table" style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                        <th style="padding: 10px 12px;">Roll No / USN</th>
+                        <th style="padding: 10px 12px;">Student Name</th>
+                        <th style="padding: 10px 12px;">Batch</th>
+                        <th style="padding: 10px 12px; width: 200px;">Score (/25.0)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 12px; font-weight: 700; color: var(--accent-primary);">
+                            {{ s.roll_no }}
+                        </td>
+                        <td style="padding: 12px; font-weight: 600; color: var(--text-primary);">
+                            {{ s.user.name }}
+                        </td>
+                        <td style="padding: 12px; color: var(--text-secondary);">
+                            {{ s.batch.name }}
+                        </td>
+                        <td style="padding: 12px;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="number" 
+                                       step="0.5" 
+                                       min="0" 
+                                       max="25" 
+                                       name="score_{{ s.id }}" 
+                                       value="{{ s.current_assessment_score }}" 
+                                       placeholder="e.g. 18.5"
+                                       style="width: 120px; padding: 0.45rem 0.65rem; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; font-weight: 600;">
+                                <span style="font-size: 0.8rem; color: var(--text-secondary);">/ 25</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+        <a href="{{ url_for('faculty.assessment_analytics') }}" class="btn-secondary" style="text-decoration: none; padding: 0.65rem 1.25rem; font-size: 0.9rem; border-radius: 8px;">
+            Cancel
+        </a>
+        <button type="submit" class="btn-primary" style="padding: 0.65rem 1.75rem; font-size: 0.9rem; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="save"></i>
+            <span>Save Assessment Scores</span>
+        </button>
+    </div>
+</form>
+{% endblock %}
+

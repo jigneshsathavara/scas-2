@@ -49,21 +49,17 @@ def draw_wrapped_text(draw, text, box_x, box_y, max_width, font, fill, line_spac
 
 def draw_status_badge(draw, x, y, is_positive=True, size=24):
     if is_positive:
-        # Green Circle with checkmark
         draw.ellipse([(x, y), (x + size, y + size)], fill=(34, 197, 94))
-        # Draw checkmark lines
         draw.line([(x + 6, y + 12), (x + 10, y + 17)], fill=(15, 23, 42), width=3)
         draw.line([(x + 10, y + 17), (x + 18, y + 7)], fill=(15, 23, 42), width=3)
     else:
-        # Red Circle with X
         draw.ellipse([(x, y), (x + size, y + size)], fill=(239, 68, 68))
-        # Draw X lines
         draw.line([(x + 7, y + 7), (x + 17, y + 17)], fill=(255, 255, 255), width=3)
         draw.line([(x + 17, y + 7), (x + 7, y + 17)], fill=(255, 255, 255), width=3)
 
 def create_infographic():
     W, H = 1920, 1080
-    img = Image.new("RGB", (W, H), color=(15, 23, 42)) # Slate 900
+    img = Image.new("RGB", (W, H), color=(15, 23, 42))
     draw = ImageDraw.Draw(img)
 
     font_title = get_font("segoeuib.ttf", 36, bold=True)
@@ -75,26 +71,20 @@ def create_infographic():
     font_kpi_num = get_font("segoeuib.ttf", 38, bold=True)
     font_kpi_lbl = get_font("segoeuib.ttf", 15, bold=True)
 
-    # Top Header Banner
     draw.rectangle([(0, 0), (W, 130)], fill=(26, 54, 93))
     draw.text((60, 20), "SMART COLLEGE ANALYTICS SYSTEM (SCAS)", font=font_sub, fill=(56, 189, 248))
     draw.text((60, 50), "COMPARATIVE SYSTEM STUDY: LEGACY VS. SCAS PLATFORM", font=font_title, fill=(255, 255, 255))
     draw.line([(0, 130), (W, 130)], fill=(56, 189, 248), width=3)
 
-    # -------------------------------------------------------------
-    # 2 MAIN COLUMNS
-    # -------------------------------------------------------------
     col_w = 880
     top_y = 155
 
-    # Left Box: Traditional Legacy System
     draw.rounded_rectangle([(60, top_y), (60 + col_w, top_y + 655)], radius=16, fill=(30, 41, 59), outline=(239, 68, 68), width=2)
     draw.rounded_rectangle([(60, top_y), (60 + col_w, top_y + 60)], radius=16, fill=(69, 10, 10))
     draw.rectangle([(60, top_y + 40), (60 + col_w, top_y + 60)], fill=(69, 10, 10))
     draw_status_badge(draw, 85, top_y + 18, is_positive=False, size=24)
     draw.text((120, top_y + 16), "TRADITIONAL / LEGACY MANUAL SYSTEM", font=font_h1, fill=(248, 113, 113))
 
-    # Right Box: SCAS System
     rx = 980
     draw.rounded_rectangle([(rx, top_y), (rx + col_w, top_y + 655)], radius=16, fill=(30, 41, 59), outline=(34, 197, 94), width=2)
     draw.rounded_rectangle([(rx, top_y), (rx + col_w, top_y + 60)], radius=16, fill=(5, 46, 22))
@@ -144,17 +134,12 @@ def create_infographic():
             draw.rectangle([(65, curr_y - 2), (60 + col_w - 5, curr_y + row_height - 6)], fill=(38, 50, 72))
             draw.rectangle([(rx + 5, curr_y - 2), (rx + col_w - 5, curr_y + row_height - 6)], fill=(38, 50, 72))
 
-        # Left Column text
         draw.text((85, curr_y + 4), f["cat"], font=font_body_bold, fill=(252, 165, 165))
         draw_wrapped_text(draw, f["old"], 85, curr_y + 28, col_w - 60, font=font_body, fill=(226, 232, 240), line_spacing=3)
 
-        # Right Column text
         draw.text((rx + 25, curr_y + 4), f["cat"], font=font_body_bold, fill=(134, 239, 172))
         draw_wrapped_text(draw, f["new"], rx + 25, curr_y + 28, col_w - 60, font=font_body, fill=(226, 232, 240), line_spacing=3)
 
-    # -------------------------------------------------------------
-    # BOTTOM KPI SCORECARDS
-    # -------------------------------------------------------------
     kpis = [
         {"stat": "99.8%", "label": "Time Saved in Attendance", "sub": "Instant vs 5 Days manual end-sem audit", "color": (56, 189, 248)},
         {"stat": "100%", "label": "GPA & Calculation Precision", "sub": "Eliminates all human math & formula errors", "color": (74, 222, 128)},
@@ -174,7 +159,6 @@ def create_infographic():
         draw.text((kx + 20, kpi_y + 72), k["label"], font=font_kpi_lbl, fill=(255, 255, 255))
         draw.text((kx + 20, kpi_y + 105), k["sub"], font=font_small, fill=(148, 163, 184))
 
-    # Footer
     draw.text((60, 1045), "Smart College Analytics System (SCAS) | Department of Computer Science & Applications | MCA Comparative Study", font=font_small, fill=(100, 116, 139))
     draw.text((1600, 1045), "Prepared for PPT Presentation", font=font_small, fill=(100, 116, 139))
 
@@ -184,7 +168,7 @@ def create_infographic():
 
 def create_workflow_diagram():
     W, H = 1920, 1080
-    img = Image.new("RGB", (W, H), color=(15, 23, 42)) # Slate 900
+    img = Image.new("RGB", (W, H), color=(15, 23, 42))
     draw = ImageDraw.Draw(img)
 
     font_title = get_font("segoeuib.ttf", 36, bold=True)
@@ -194,13 +178,11 @@ def create_workflow_diagram():
     font_small = get_font("segoeui.ttf", 12)
     font_badge = get_font("segoeuib.ttf", 13, bold=True)
 
-    # Header
     draw.rectangle([(0, 0), (W, 125)], fill=(26, 54, 93))
     draw.text((60, 18), "VISUAL WORKFLOW ARCHITECTURE COMPARISON", font=get_font("segoeuib.ttf", 16, bold=True), fill=(56, 189, 248))
     draw.text((60, 48), "FRAGMENTED MANUAL PROCESS VS. UNIFIED SCAS DIGITAL PIPELINE", font=font_title, fill=(255, 255, 255))
     draw.line([(0, 125), (W, 125)], fill=(56, 189, 248), width=3)
 
-    # Section 1: Legacy Fragmented Workflow
     top_y1 = 150
     draw.rounded_rectangle([(60, top_y1), (1860, top_y1 + 400)], radius=16, fill=(30, 41, 59), outline=(239, 68, 68), width=2)
     draw.rounded_rectangle([(60, top_y1), (1860, top_y1 + 50)], radius=16, fill=(69, 10, 10))
@@ -223,27 +205,22 @@ def create_workflow_diagram():
 
     for i, s in enumerate(old_steps):
         sx = start_x + i * (step_w + step_gap)
-        # Step card
         draw.rounded_rectangle([(sx, step_y), (sx + step_w, step_y + 300)], radius=12, fill=(45, 55, 72), outline=(239, 68, 68), width=1)
         draw.rounded_rectangle([(sx, step_y), (sx + step_w, step_y + 45)], radius=12, fill=(80, 20, 20))
         draw.rectangle([(sx, step_y + 30), (sx + step_w, step_y + 45)], fill=(80, 20, 20))
         draw.text((sx + 15, step_y + 12), s["title"], font=font_step, fill=(254, 202, 202))
 
-        # Description with wrap
         draw_wrapped_text(draw, s["desc"], sx + 15, step_y + 60, step_w - 30, font=font_body, fill=(226, 232, 240), line_spacing=4)
         
-        # Bottleneck warning
         draw.rounded_rectangle([(sx + 15, step_y + 245), (sx + step_w - 15, step_y + 285)], radius=6, fill=(127, 29, 29))
         draw.text((sx + 25, step_y + 253), "[!] Bottleneck: Manual Delay", font=font_badge, fill=(254, 202, 202))
 
-        # Connector arrow
         if i < len(old_steps) - 1:
             arr_x = sx + step_w + 10
             arr_y = step_y + 140
             draw.line([(arr_x, arr_y), (arr_x + 22, arr_y)], fill=(239, 68, 68), width=4)
             draw.polygon([(arr_x + 22, arr_y - 8), (arr_x + 32, arr_y), (arr_x + 22, arr_y + 8)], fill=(239, 68, 68))
 
-    # Section 2: SCAS Digital Unified Pipeline
     top_y2 = 580
     draw.rounded_rectangle([(60, top_y2), (1860, top_y2 + 430)], radius=16, fill=(30, 41, 59), outline=(34, 197, 94), width=2)
     draw.rounded_rectangle([(60, top_y2), (1860, top_y2 + 50)], radius=16, fill=(5, 46, 22))
@@ -268,21 +245,17 @@ def create_workflow_diagram():
         draw.rectangle([(sx, step_y2 + 30), (sx + step_w, step_y2 + 45)], fill=(15, 75, 40))
         draw.text((sx + 15, step_y2 + 12), s["title"], font=font_step, fill=(187, 247, 208))
 
-        # Description with wrap
         draw_wrapped_text(draw, s["desc"], sx + 15, step_y2 + 60, step_w - 30, font=font_body, fill=(226, 232, 240), line_spacing=4)
 
-        # Value Badge
         draw.rounded_rectangle([(sx + 15, step_y2 + 270), (sx + step_w - 15, step_y2 + 310)], radius=6, fill=(34, 197, 94))
         draw.text((sx + 25, step_y2 + 278), ">>> " + s["badge"], font=font_badge, fill=(15, 23, 42))
 
-        # Connector arrow
         if i < len(new_steps) - 1:
             arr_x = sx + step_w + 10
             arr_y = step_y2 + 150
             draw.line([(arr_x, arr_y), (arr_x + 22, arr_y)], fill=(34, 197, 94), width=4)
             draw.polygon([(arr_x + 22, arr_y - 8), (arr_x + 32, arr_y), (arr_x + 22, arr_y + 8)], fill=(34, 197, 94))
 
-    # Footer
     draw.text((60, 1045), "Smart College Analytics System (SCAS) | Department of Computer Science & Applications | MCA Comparative Study", font=font_small, fill=(100, 116, 139))
 
     out_path = os.path.join(os.getcwd(), "scas_vs_old_system_workflow_diagram.png")

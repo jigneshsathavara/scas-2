@@ -2,7 +2,6 @@
 <html lang="en" data-theme="dark">
 <head>
     <script>
-        // Set theme immediately to prevent white flash
         (function() {
             let currentTheme = localStorage.getItem('theme');
             if (!currentTheme) {
@@ -15,11 +14,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart College Analytics System</title>
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- ChartJS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Custom Style Sheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head %}{% endblock %}
 </head>
@@ -44,7 +40,6 @@
     </div>
 
     <div class="app-container">
-        <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-logo" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -88,6 +83,12 @@
                             <span>Manage Attendance</span>
                         </a>
                     </li>
+                    <li class="sidebar-item {% if 'admin/assessment-analytics' in request.path %}active{% endif %}">
+                        <a href="{{ url_for('admin.assessment_analytics') }}">
+                            <i data-lucide="line-chart"></i>
+                            <span>Pre/Post Analytics</span>
+                        </a>
+                    </li>
                 {% elif session.get('role') == 'faculty' %}
                     <li class="sidebar-item {% if 'faculty/dashboard' in request.path %}active{% endif %}">
                         <a href="{{ url_for('faculty.dashboard') }}">
@@ -111,6 +112,12 @@
                         <a href="{{ url_for('faculty.schedule') }}">
                             <i data-lucide="clock"></i>
                             <span>Lecture Schedule</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item {% if 'faculty/assessment-analytics' in request.path or 'faculty/record_assessment' in request.path %}active{% endif %}">
+                        <a href="{{ url_for('faculty.assessment_analytics') }}">
+                            <i data-lucide="line-chart"></i>
+                            <span>Pre/Post Analytics</span>
                         </a>
                     </li>
                 {% elif session.get('role') == 'student' %}
@@ -144,6 +151,12 @@
                             <span>My Attendance</span>
                         </a>
                     </li>
+                    <li class="sidebar-item {% if 'student/assessment-analytics' in request.path or 'student/test' in request.path %}active{% endif %}">
+                        <a href="{{ url_for('student.assessment_analytics') }}">
+                            <i data-lucide="line-chart"></i>
+                            <span>Pre/Post Analytics</span>
+                        </a>
+                    </li>
                 {% endif %}
             </ul>
             
@@ -165,7 +178,6 @@
             </div>
         </aside>
         
-        <!-- Main Content Area -->
         <div class="main-wrapper">
             <header class="header">
                 <div style="display: flex; align-items: center;">
@@ -182,12 +194,10 @@
                 </div>
                 
                 <div class="header-actions">
-                    <!-- Theme Toggle -->
                     <button id="theme-toggle-btn" class="theme-toggle-btn" title="Switch Theme">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#facc15" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" style="display: block;"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
                     </button>
                     
-                    <!-- Profile Information -->
                     <div class="user-profile-widget">
                         <div class="user-avatar">
                             {{ session.get('name')[0] if session.get('name') else 'U' }}
@@ -206,10 +216,8 @@
         </div>
     </div>
 
-    <!-- Custom Common JavaScript -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script>
-        // Initialize all lucide icons
         lucide.createIcons();
     </script>
     {% block scripts %}{% endblock %}

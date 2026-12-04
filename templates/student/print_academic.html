@@ -5,56 +5,106 @@
     <title>Student Academic Scorecard - Smart College Analytics System</title>
     <style>
         body {
+
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
             padding: 2rem;
+
             color: #1e293b;
+
             background: white;
+
         }
+
         .report-header {
+
             text-align: center;
+
             margin-bottom: 2.5rem;
+
             border-bottom: 2px solid #0f172a;
+
             padding-bottom: 1.5rem;
+
         }
+
         .report-header h1 {
+
             margin: 0;
+
             font-size: 2rem;
+
             color: #0f172a;
+
         }
+
         .report-header p {
+
             margin: 6px 0 0;
+
             color: #64748b;
+
             font-size: 0.95rem;
+
             font-weight: 500;
+
         }
+
         .report-meta {
+
             display: flex;
+
             justify-content: space-between;
+
             margin-bottom: 1.5rem;
+
             font-size: 0.85rem;
+
             color: #64748b;
+
         }
+
         table {
+
             width: 100%;
+
             border-collapse: collapse;
+
             margin-top: 1rem;
+
         }
+
         th, td {
+
             border: 1px solid #cbd5e1;
+
             padding: 12px;
+
             text-align: left;
+
             font-size: 0.9rem;
+
         }
+
         th {
+
             background-color: #f1f5f9;
+
             font-weight: 700;
+
             color: #0f172a;
+
         }
+
         @media print {
+
             body { padding: 0; }
+
             .no-print { display: none; }
+
         }
-    </style>
+
+</style>
 </head>
 <body>
     <div class="report-header">
@@ -97,25 +147,21 @@
                     <span style="font-size: 0.75rem; color: #64748b; font-weight: normal;">({{ item.present }}/{{ item.total }})</span>
                 </td>
                 
-                <!-- Midterm 1 -->
                 <td>
                     {% set m1 = item.marks | selectattr('exam_type', 'equalto', 'Midterm 1') | first %}
                     {{ m1.marks_obtained ~ '/' ~ m1.max_marks if m1 else 'N/A' }}
                 </td>
                 
-                <!-- Midterm 2 -->
                 <td>
                     {% set m2 = item.marks | selectattr('exam_type', 'equalto', 'Midterm 2') | first %}
                     {{ m2.marks_obtained ~ '/' ~ m2.max_marks if m2 else 'N/A' }}
                 </td>
                 
-                <!-- Final -->
                 <td style="font-weight: 700;">
                     {% set f = item.marks | selectattr('exam_type', 'equalto', 'Final Exam') | first %}
                     {{ f.marks_obtained ~ '/' ~ f.max_marks if f else 'N/A' }}
                 </td>
                 
-                <!-- Assignment -->
                 <td>
                     {% set a = item.marks | selectattr('exam_type', 'equalto', 'Assignment') | first %}
                     {{ a.marks_obtained ~ '/' ~ a.max_marks if a else 'N/A' }}

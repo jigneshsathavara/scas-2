@@ -20,7 +20,7 @@ def get_font(name="segoeui.ttf", size=20, bold=False):
     return ImageFont.load_default()
 
 def draw_header(draw, W, title, category="SMART COLLEGE ANALYTICS SYSTEM (SCAS) - SYSTEM DESIGN & UML"):
-    draw.rectangle([(0, 0), (W, 110)], fill=(26, 54, 93)) # Navy Primary
+    draw.rectangle([(0, 0), (W, 110)], fill=(26, 54, 93))
     draw.text((50, 15), category.upper(), font=get_font("segoeuib.ttf", 15, bold=True), fill=(56, 189, 248))
     draw.text((50, 42), title, font=get_font("segoeuib.ttf", 30, bold=True), fill=(255, 255, 255))
     draw.line([(0, 110), (W, 110)], fill=(56, 189, 248), width=3)
@@ -29,21 +29,16 @@ def draw_footer(draw, W, H, subtitle="MCA PS3 Project | Department of Computer S
     draw.text((50, H - 35), subtitle, font=get_font("segoeui.ttf", 12), fill=(100, 116, 139))
     draw.text((W - 380, H - 35), "SCAS System Architecture & Design Model", font=get_font("segoeui.ttf", 12), fill=(100, 116, 139))
 
-# =========================================================================
-# 1. TIMELINE / GANTT CHART (4.1 Time Line Chart)
-# =========================================================================
 def generate_timeline_chart():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))
     draw = ImageDraw.Draw(img)
     draw_header(draw, W, "4.1 PROJECT DEVELOPMENT TIMELINE (GANTT CHART)", "4. SYSTEM DESIGN AND DEVELOPMENT")
 
-    # Legend / Info Card
     draw.rounded_rectangle([(50, 130), (W - 50, 200)], radius=10, fill=(30, 41, 59), outline=(56, 189, 248), width=1)
     draw.text((70, 142), "Project Duration: 18 Weeks (MCA Academic Semester)", font=get_font("segoeuib.ttf", 15, bold=True), fill=(255, 255, 255))
     draw.text((70, 168), "Methodology: Iterative Agile Development Model with Milestone Verifications", font=get_font("segoeui.ttf", 13), fill=(148, 163, 184))
     
-    # Legend Pills
     draw.rounded_rectangle([(W - 480, 145), (W - 320, 185)], radius=6, fill=(34, 197, 94))
     draw.text((W - 460, 153), "100% Completed", font=get_font("segoeuib.ttf", 13, bold=True), fill=(15, 23, 42))
     draw.rounded_rectangle([(W - 300, 145), (W - 70, 185)], radius=6, fill=(56, 189, 248))
@@ -57,7 +52,6 @@ def generate_timeline_chart():
     grid_top = 220
     grid_bottom = 980
 
-    # Draw Week Headers
     draw.rectangle([(50, grid_top), (grid_right, grid_top + 45)], fill=(26, 54, 93))
     draw.text((70, grid_top + 12), "Development Phases & Key Milestones", font=get_font("segoeuib.ttf", 15, bold=True), fill=(255, 255, 255))
 
@@ -100,16 +94,12 @@ def generate_timeline_chart():
     img.save(out_path, quality=95)
     print(f"Generated: {out_path}")
 
-# =========================================================================
-# 2. ENTITY-RELATIONSHIP (E-R) DIAGRAM (4.3 E-R Diagram)
-# =========================================================================
 def generate_er_diagram():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))
     draw = ImageDraw.Draw(img)
     draw_header(draw, W, "4.3 ENTITY-RELATIONSHIP (E-R) DIAGRAM - SCAS DATABASE SCHEMA", "4. SYSTEM DESIGN AND DEVELOPMENT")
 
-    # Grid 3 Rows x 4 Columns
     col_w = 320
     row_h = 240
     gap_x = 45
@@ -118,19 +108,16 @@ def generate_er_diagram():
     start_y = 140
 
     entities_grid = [
-        # Row 1
         {"name": "SCAS_USERS", "r": 0, "c": 0, "pk": "id (PK)", "fields": ["username (UQ)", "password_hash", "email (UQ)", "role [Admin/Fac/Stud]", "name"], "color": (59, 130, 246)},
         {"name": "SCAS_FACULTY_PROFILES", "r": 0, "c": 1, "pk": "id (PK)", "fields": ["user_id (FK -> users.id)", "department", "designation"], "color": (139, 92, 246)},
         {"name": "SCAS_COURSES", "r": 0, "c": 2, "pk": "id (PK)", "fields": ["name", "code (UQ)", "description"], "color": (16, 185, 129)},
         {"name": "SCAS_BATCHES", "r": 0, "c": 3, "pk": "id (PK)", "fields": ["name", "course_id (FK -> courses.id)", "year"], "color": (245, 158, 11)},
 
-        # Row 2
         {"name": "SCAS_STUDENT_PROFILES", "r": 1, "c": 0, "pk": "id (PK)", "fields": ["user_id (FK -> users.id)", "roll_no (UQ)", "batch_id (FK)", "course_id (FK)", "phone"], "color": (236, 72, 153)},
         {"name": "SCAS_SUBJECTS", "r": 1, "c": 1, "pk": "id (PK)", "fields": ["name", "code (UQ)", "course_id (FK)", "faculty_id (FK)"], "color": (14, 165, 233)},
         {"name": "SCAS_ATTENDANCE", "r": 1, "c": 2, "pk": "id (PK)", "fields": ["student_id (FK)", "subject_id (FK)", "date", "status [Present/Absent]"], "color": (34, 197, 94)},
         {"name": "SCAS_SCHEDULES", "r": 1, "c": 3, "pk": "id (PK)", "fields": ["subject_id (FK)", "batch_id (FK)", "day_of_week", "start_time, end_time, room"], "color": (20, 184, 166)},
 
-        # Row 3
         {"name": "SCAS_MARKS", "r": 2, "c": 0, "pk": "id (PK)", "fields": ["student_id (FK)", "subject_id (FK)", "exam_type", "marks_obtained, max_marks"], "color": (249, 115, 22)},
         {"name": "SCAS_RESULTS", "r": 2, "c": 1, "pk": "id (PK)", "fields": ["student_id (FK)", "subject_id (FK)", "semester", "marks_obtained, credits"], "color": (168, 85, 247)},
         {"name": "SCAS_FEE_PAYMENTS", "r": 2, "c": 2, "pk": "id (PK)", "fields": ["student_id (FK)", "amount", "payment_date", "status [Paid/Pending]", "receipt_no (UQ)"], "color": (225, 29, 72)},
@@ -141,23 +128,18 @@ def generate_er_diagram():
         x = start_x + e["c"] * (col_w + gap_x)
         y = start_y + e["r"] * (row_h + gap_y)
 
-        # Entity Card
         draw.rounded_rectangle([(x, y), (x + col_w, y + row_h)], radius=10, fill=(30, 41, 59), outline=e["color"], width=2)
-        # Header
         draw.rounded_rectangle([(x, y), (x + col_w, y + 36)], radius=10, fill=e["color"])
         draw.rectangle([(x, y + 18), (x + col_w, y + 36)], fill=e["color"])
         draw.text((x + 12, y + 8), e["name"], font=get_font("segoeuib.ttf", 13, bold=True), fill=(15, 23, 42))
 
-        # Primary Key
         draw.text((x + 12, y + 44), f"[PK] {e['pk']}", font=get_font("segoeuib.ttf", 11.5, bold=True), fill=(251, 191, 36))
 
-        # Field list
         fy = y + 70
         for fld in e["fields"]:
             draw.text((x + 12, fy), f"• {fld}", font=get_font("segoeui.ttf", 11), fill=(226, 232, 240))
             fy += 24
 
-    # Bottom Legend Card
     draw.rounded_rectangle([(50, 970), (W - 50, 1030)], radius=8, fill=(24, 34, 53), outline=(56, 189, 248), width=1)
     draw.text((70, 985), "CARDINALITY & CONSTRAINTS:  Users (1:1) Profiles  |  Courses (1:N) Batches  |  Students (1:N) Attendance / Marks / Fees  |  Cascade Deletes Active", font=get_font("segoeuib.ttf", 12.5, bold=True), fill=(56, 189, 248))
 
@@ -166,16 +148,12 @@ def generate_er_diagram():
     img.save(out_path, quality=95)
     print(f"Generated: {out_path}")
 
-# =========================================================================
-# 3. USE CASE DIAGRAM (4.4.1 Use Case Diagram)
-# =========================================================================
 def generate_usecase_diagram():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))
     draw = ImageDraw.Draw(img)
     draw_header(draw, W, "4.4.1 UML USE CASE DIAGRAM - ROLE-BASED ACCESS MODEL", "4.4 USER MODELING LANGUAGE (UML) DIAGRAMS")
 
-    # System Boundary Box
     draw.rounded_rectangle([(380, 140), (1540, 980)], radius=16, fill=(24, 34, 53), outline=(56, 189, 248), width=2)
     draw.text((410, 160), "SYSTEM BOUNDARY: SMART COLLEGE ANALYTICS SYSTEM (SCAS)", font=get_font("segoeuib.ttf", 15, bold=True), fill=(56, 189, 248))
 
@@ -192,7 +170,6 @@ def generate_usecase_diagram():
     draw_actor(180, 680, "FACULTY MEMBER", color=(59, 130, 246))
     draw_actor(1740, 460, "STUDENT", color=(34, 197, 94))
 
-    # Ovals Grid inside Boundary (2 columns)
     left_cases = [
         {"text": "1. User Login & Password Hash Auth", "color": (59, 130, 246)},
         {"text": "2. Manage Student & Faculty Records", "color": (239, 68, 68)},
@@ -212,7 +189,6 @@ def generate_usecase_diagram():
         {"text": "<<extend>> Low Attendance Alert (<75%)", "color": (245, 158, 11)}
     ]
 
-    # Draw left use cases
     uc_w = 420
     uc_h = 55
     y_start = 220
@@ -232,20 +208,16 @@ def generate_usecase_diagram():
         draw.text((1055, uy + 18), uc["text"], font=get_font("segoeuib.ttf", 12, bold=True), fill=(248, 250, 252))
         drawn_right.append((1030, uy + uc_h//2, 1030 + uc_w, uy + uc_h//2))
 
-    # Connect Admin (Actor 1 -> Cases 0,1,2,3)
     for i in [0, 1, 2, 3]:
         draw.line([(260, 310), (drawn_left[i][0], drawn_left[i][1])], fill=(239, 68, 68), width=2)
 
-    # Connect Faculty (Actor 2 -> Cases 0,4,5,6)
     for i in [0, 4, 5, 6]:
         draw.line([(260, 720), (drawn_left[i][0], drawn_left[i][1])], fill=(59, 130, 246), width=2)
 
-    # Connect Student (Actor 3 -> Left case 0 & Right cases 0,1,2,3,4)
     draw.line([(1660, 500), (drawn_left[0][2], drawn_left[0][3])], fill=(34, 197, 94), width=2)
     for i in range(5):
         draw.line([(1660, 500), (drawn_right[i][2], drawn_right[i][3])], fill=(34, 197, 94), width=2)
 
-    # <<extend>> line from Attendance (Left 4) to Low Attendance Alert (Right 5)
     draw.line([(drawn_left[4][2], drawn_left[4][3]), (drawn_right[5][0], drawn_right[5][1])], fill=(245, 158, 11), width=2)
 
     draw_footer(draw, W, H)
@@ -253,9 +225,6 @@ def generate_usecase_diagram():
     img.save(out_path, quality=95)
     print(f"Generated: {out_path}")
 
-# =========================================================================
-# 4. ACTIVITY DIAGRAM (4.4.2 Activity Diagram)
-# =========================================================================
 def generate_activity_diagram():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))
@@ -283,7 +252,6 @@ def generate_activity_diagram():
         draw.polygon([(x, y - size), (x + size*1.5, y), (x, y + size), (x - size*1.5, y)], fill=(45, 55, 72), outline=(245, 158, 11), width=2)
         draw.text((x - 45, y - 8), text, font=get_font("segoeuib.ttf", 10.5, bold=True), fill=(251, 191, 36))
 
-    # 1. Admin Lane Activities
     draw.ellipse([(200, 210), (230, 240)], fill=(34, 197, 94))
     draw_activity(100, 270, 400, 45, "1. Admin Logs into Portal", (239, 68, 68))
     draw_activity(100, 360, 400, 45, "2. Add/Import Student & Faculty CSV", (239, 68, 68))
@@ -299,7 +267,6 @@ def generate_activity_diagram():
     draw.line([(215, 585), (215, 630)], fill=(239, 68, 68), width=2)
     draw.line([(215, 675), (215, 720)], fill=(239, 68, 68), width=2)
 
-    # 2. Faculty Lane Activities
     fx = 50 + lane_w + 50
     draw.ellipse([(fx + 180, 210), (fx + 210, 240)], fill=(34, 197, 94))
     draw_activity(fx, 270, 400, 45, "1. Faculty Selects Subject & Date", (59, 130, 246))
@@ -319,7 +286,6 @@ def generate_activity_diagram():
     draw.line([(fx + 195, 665), (fx + 195, 710)], fill=(59, 130, 246), width=2)
     draw.line([(fx + 195, 755), (fx + 195, 800)], fill=(59, 130, 246), width=2)
 
-    # 3. Student Lane Activities
     sx = 50 + 2 * lane_w + 50
     draw.ellipse([(sx + 180, 210), (sx + 210, 240)], fill=(34, 197, 94))
     draw_activity(sx, 270, 400, 45, "1. Student Opens Real-Time Dashboard", (34, 197, 94))
@@ -345,9 +311,6 @@ def generate_activity_diagram():
     img.save(out_path, quality=95)
     print(f"Generated: {out_path}")
 
-# =========================================================================
-# 5. SEQUENCE DIAGRAM (4.4.3 Sequence Diagram)
-# =========================================================================
 def generate_sequence_diagram():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))
@@ -421,16 +384,12 @@ def generate_sequence_diagram():
     img.save(out_path, quality=95)
     print(f"Generated: {out_path}")
 
-# =========================================================================
-# 6. COLLABORATION / COMMUNICATION DIAGRAM (4.4.4 Collaboration Diagram)
-# =========================================================================
 def generate_collaboration_diagram():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))
     draw = ImageDraw.Draw(img)
     draw_header(draw, W, "4.4.4 UML COLLABORATION / COMMUNICATION DIAGRAM - OBJECT INTERACTION", "4.4 USER MODELING LANGUAGE (UML) DIAGRAMS")
 
-    # Clean 4-Column x 2-Row Layout
     nodes = [
         {"id": "1", "name": "1: User Client\n(Browser)", "x": 100, "y": 240, "color": (56, 189, 248)},
         {"id": "2", "name": "2: React SPA Engine\n(Vite + Tailwind)", "x": 560, "y": 240, "color": (59, 130, 246)},
@@ -447,29 +406,24 @@ def generate_collaboration_diagram():
         draw.rounded_rectangle([(x, y), (x + 340, y + 120)], radius=12, fill=(30, 41, 59), outline=n["color"], width=2)
         draw.text((x + 20, y + 32), n["name"], font=get_font("segoeuib.ttf", 14, bold=True), fill=(248, 250, 252))
 
-    # Clean Orthogonal Connector Lines and Cards
     def draw_link_with_badge(x1, y1, x2, y2, msgs):
         draw.line([(x1, y1), (x2, y2)], fill=(100, 116, 139), width=2)
         mid_x, mid_y = (x1 + x2) // 2, (y1 + y2) // 2
         
-        # Text Callout Card
         card_h = len(msgs) * 20 + 16
         draw.rounded_rectangle([(mid_x - 130, mid_y - card_h//2), (mid_x + 130, mid_y + card_h//2)], radius=6, fill=(24, 34, 53), outline=(56, 189, 248), width=1)
         for idx, m in enumerate(msgs):
             draw.text((mid_x - 120, mid_y - card_h//2 + 8 + idx * 20), m, font=get_font("segoeuib.ttf", 10.5, bold=True), fill=(251, 191, 36))
 
-    # Top Row Horizontal Links
     draw_link_with_badge(440, 300, 560, 300, ["1.1: Submit Action()", "1.8: Render UI Response()"])
     draw_link_with_badge(900, 300, 1020, 300, ["1.2: POST /api/route", "1.7: HTTP 200 JSON"])
     draw_link_with_badge(1360, 300, 1480, 300, ["1.5: db.session.add()", "1.6: db.session.commit()"])
 
-    # Vertical Links
     draw_link_with_badge(270, 360, 270, 660, ["1.9: Dispatch Alert Mail()", "1.10: Log sent_emails.log"])
     draw_link_with_badge(730, 360, 730, 660, ["1.2a: Compute SGPA/CGPA", "1.2b: Format Chart Data"])
     draw_link_with_badge(1190, 360, 1190, 660, ["1.3: check_password_hash()", "1.4: Verify RBAC Session"])
     draw_link_with_badge(1650, 360, 1650, 660, ["SQL INSERT / SELECT", "Return Record Tuples"])
 
-    # Info card on top
     draw.rounded_rectangle([(450, 135), (1450, 205)], radius=10, fill=(24, 34, 53), outline=(56, 189, 248), width=1)
     draw.text((470, 148), "COLLABORATION ARCHITECTURE HIGHLIGHTS:", font=get_font("segoeuib.ttf", 14, bold=True), fill=(56, 189, 248))
     draw.text((470, 172), "• Highlights structural organization of objects & numbered synchronous message sequences.", font=get_font("segoeui.ttf", 12), fill=(226, 232, 240))
@@ -479,9 +433,6 @@ def generate_collaboration_diagram():
     img.save(out_path, quality=95)
     print(f"Generated: {out_path}")
 
-# =========================================================================
-# 7. CLASS DIAGRAM (4.4.5 Class Diagram)
-# =========================================================================
 def generate_class_diagram():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))
@@ -568,7 +519,6 @@ def generate_class_diagram():
             draw.text((x + 10, my), meth, font=get_font("segoeuib.ttf", 11), fill=(251, 191, 36))
             my += 18
 
-    # UML Legend Box on Right
     draw.rounded_rectangle([(1520, 140), (W - 50, 900)], radius=12, fill=(24, 34, 53), outline=(56, 189, 248), width=1)
     draw.text((1540, 160), "UML CLASS RELATIONSHIPS", font=get_font("segoeuib.ttf", 14, bold=True), fill=(56, 189, 248))
     notes = [
@@ -601,9 +551,6 @@ def generate_class_diagram():
     img.save(out_path, quality=95)
     print(f"Generated: {out_path}")
 
-# =========================================================================
-# 8. 3-TIER SYSTEM ARCHITECTURE & DATA FLOW DIAGRAM (DFD)
-# =========================================================================
 def generate_system_architecture():
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), color=(15, 23, 42))

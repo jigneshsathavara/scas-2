@@ -10,26 +10,22 @@ from docx.oxml.ns import nsdecls, qn
 def create_document():
     doc = docx.Document()
 
-    # Define color palette
-    PRIMARY_COLOR = RGBColor(26, 54, 93)     # Deep Navy (#1A365D)
-    SECONDARY_COLOR = RGBColor(49, 130, 206) # Blue Accent (#3182CE)
-    DARK_TEXT = RGBColor(45, 55, 72)         # Slate Gray (#2D3748)
-    MUTED_TEXT = RGBColor(113, 128, 150)     # Muted Gray (#718096)
+    PRIMARY_COLOR = RGBColor(26, 54, 93)
+    SECONDARY_COLOR = RGBColor(49, 130, 206)
+    DARK_TEXT = RGBColor(45, 55, 72)
+    MUTED_TEXT = RGBColor(113, 128, 150)
 
-    # Set Margins
     for section in doc.sections:
         section.top_margin = Inches(1)
         section.bottom_margin = Inches(1)
         section.left_margin = Inches(1)
         section.right_margin = Inches(1)
 
-    # Base Normal Style
     normal_style = doc.styles['Normal']
     normal_style.font.name = 'Segoe UI'
     normal_style.font.size = Pt(11)
     normal_style.font.color.rgb = DARK_TEXT
 
-    # Helper Functions
     def add_title(text):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -114,11 +110,9 @@ def create_document():
         cell = tbl.cell(0, 0)
         cell.width = Inches(6.5)
         
-        # Set shading background
         shading = parse_xml(r'<w:shd {} w:fill="EBF8FF"/>'.format(nsdecls('w')))
         cell._tc.get_or_add_tcPr().append(shading)
         
-        # Set left border thick blue, others none
         borders = parse_xml(r'''
             <w:tcBorders {} >
                 <w:top w:val="none"/>
@@ -149,7 +143,6 @@ def create_document():
         for i, header in enumerate(headers):
             hdr_cells[i].text = header
             hdr_cells[i].width = Inches(col_widths[i])
-            # Shading header
             shd = parse_xml(r'<w:shd {} w:fill="1A365D"/>'.format(nsdecls('w')))
             hdr_cells[i]._tc.get_or_add_tcPr().append(shd)
             p = hdr_cells[i].paragraphs[0]
@@ -174,11 +167,6 @@ def create_document():
                     run.font.size = Pt(9.5)
                     run.font.color.rgb = DARK_TEXT
 
-    # -------------------------------------------------------------
-    # DOCUMENT CONTENT GENERATION
-    # -------------------------------------------------------------
-
-    # Title & Metadata
     add_title("Smart College Analytics System (SCAS)")
     add_subtitle("Comprehensive System Specification, Database Schema & Architecture Guide")
 
@@ -187,7 +175,6 @@ def create_document():
         "DOCUMENT METADATA"
     )
 
-    # 1. Executive Overview
     add_h1("1. Executive Summary & System Overview")
     add_p("The Smart College Analytics System (SCAS) is an enterprise-grade higher education ERP (Enterprise Resource Planning) and academic performance portal designed for modern academic institutions. It provides a multi-tenant, role-based ecosystem for Managing Administrators, Academic Faculty, and Enrolled Students.")
     add_p("SCAS bridges administrative management, academic monitoring, real-time attendance tracking, continuous internal assessments, fee processing, and placement readiness into a unified digital platform.")
@@ -198,7 +185,6 @@ def create_document():
     add_bullet(" Dedicated modules for placement training, mock aptitude exams, and performance tracking.", "3. Career Readiness:")
     add_bullet(" Digital submission and multi-tier approval workflows for student leave and duty applications.", "4. Transparent Workflows:")
 
-    # 2. System Architecture
     add_h1("2. System Architecture & Tech Stack")
     add_p("SCAS is engineered with a hybrid dual-architecture pattern combining a robust Python/Flask backend API with a modern React + TypeScript single-page application (SPA) frontend.")
 
@@ -213,7 +199,6 @@ def create_document():
     t_tech = doc.add_table(rows=1, cols=3)
     style_table(t_tech, [1.5, 2.2, 2.8], headers_tech, tech_data)
 
-    # 3. Directory Structure
     add_h1("3. Project Directory & File Index")
     add_p("The project structure separates frontend assets, backend blueprints, database models, utilities, and configuration files clearly:")
 
@@ -236,7 +221,6 @@ def create_document():
     t_files = doc.add_table(rows=1, cols=3)
     style_table(t_files, [1.8, 1.4, 3.3], headers_files, files_data)
 
-    # 4. Database Schema
     add_h1("4. Relational Database Schema & Entities")
     add_p("The SCAS database (`scas_db`) uses a fully normalized relational schema consisting of 12 interconnected tables:")
 
@@ -258,7 +242,6 @@ def create_document():
     t_db = doc.add_table(rows=1, cols=4)
     style_table(t_db, [1.6, 0.9, 1.8, 2.2], headers_db, db_data)
 
-    # 5. User Roles & Detailed Features
     add_h1("5. Detailed Feature Breakdown by Role")
 
     add_h2("5.1 Student Portal")
@@ -284,7 +267,6 @@ def create_document():
     add_bullet(" Track tuition fee payments, verify transaction IDs, generate official receipt numbers, and update payment statuses.", "Fee Management: ")
     add_bullet(" Run system-wide data integrity checks (`verify_system.py`) and trigger database seeders.", "System Operations: ")
 
-    # 6. Setup & Verification
     add_h1("6. Installation, Configuration & Verification Guide")
 
     add_h2("Step 1: Environment Setup")
@@ -308,7 +290,6 @@ def create_document():
     add_bullet("python app.py  (Runs on http://127.0.0.1:5000)", "Start Flask Backend: ")
     add_bullet("npm run dev  (Runs on http://localhost:5173)", "Start Vite Frontend: ")
 
-    # Save Document
     doc_path = os.path.join(os.getcwd(), "SCAS_Project_Documentation.docx")
     doc.save(doc_path)
     print(f"Document successfully created at: {doc_path}")

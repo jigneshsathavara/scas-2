@@ -1,12 +1,12 @@
 import unittest
 from app import create_app
-from models.models import db, User, StudentProfile, FacultyProfile, Subject, Result, Attendance
+from models.models import db, User, StudentProfile, FacultyProfile, Subject, Result, Attendance, TestAssessment
+from assessment_data import calculate_normalized_gain, determine_mastery_level
 from datetime import date
 
 class TestCollegeAnalyticsSystem(unittest.TestCase):
     
     def setUp(self):
-        # Configure app to use testing flags and SQLite in-memory database
         self.app = create_app({
             'TESTING': True,
             'WTF_CSRF_ENABLED': False,
@@ -14,11 +14,9 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
         })
         self.client = self.app.test_client()
         
-        # Open clean application context
         self.app_context = self.app.app_context()
         self.app_context.push()
         
-        # Seed the in-memory database for testing
         from seed import seed_database
         seed_database()
         
@@ -27,12 +25,10 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
         self.app_context.pop()
 
     def test_unauthenticated_redirection(self):
-        """Test that unauthenticated users are redirected to login."""
         response = self.client.get('/')
         self.assertEqual(response.status_code, 302)
         self.assertIn('/auth/login', response.headers['Location'])
         
-        # Test direct page access gets blocked
         response_admin = self.client.get('/admin/dashboard')
         self.assertEqual(response_admin.status_code, 302)
         
@@ -43,29 +39,23 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
         self.assertEqual(response_stud.status_code, 302)
 
     def test_database_records_seeded(self):
-        """Test database connection and check seeded records exist."""
-        # Ensure our seeds exist in DB
         admin_user = User.query.filter_by(username='admin').first()
         self.assertIsNotNone(admin_user)
         self.assertEqual(admin_user.role, 'admin')
         
-        # Verify that demo students and faculty counts match seeded state
         faculty_count = User.query.filter_by(role='faculty').count()
-        self.assertEqual(faculty_count, 2)
+        self.assertEqual(faculty_count, 7)
         
         student_count = User.query.filter_by(role='student').count()
-        self.assertEqual(student_count, 2)
+        self.assertEqual(student_count, 12)
 
     def test_login_by_email_and_username(self):
-        """Test logging in via email or username."""
-        # Create a test user
         user = User(username='teststudent', email='teststudent@college.edu', role='student', name='Test Student')
         user.set_password('student123')
         db.session.add(user)
         db.session.commit()
         
         try:
-            # Test login via username
             response_user = self.client.post('/auth/login', data={
                 'username': 'teststudent',
                 'password': 'student123'
@@ -73,10 +63,8 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             self.assertEqual(response_user.status_code, 302)
             self.assertIn('/student/dashboard', response_user.headers['Location'])
             
-            # Logout
             self.client.get('/auth/logout')
             
-            # Test login via email
             response_email = self.client.post('/auth/login', data={
                 'username': 'teststudent@college.edu',
                 'password': 'student123'
@@ -84,19 +72,15 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             self.assertEqual(response_email.status_code, 302)
             self.assertIn('/student/dashboard', response_email.headers['Location'])
         finally:
-            # Clean up
             db.session.delete(user)
             db.session.commit()
 
     def test_admin_manual_user_creation_sends_email(self):
-        """Test that manual student creation by admin triggers credentials email and formats it correctly."""
-        # 1. Log in as admin
         self.client.post('/auth/login', data={
             'username': 'admin',
             'password': 'admin123'
         })
         
-        # 2. Remember the initial length of sent_emails.log
         import os
         from email_utils import LOG_FILE
         initial_log_content = ""
@@ -104,7 +88,6 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             with open(LOG_FILE, 'r', encoding='utf-8') as f:
                 initial_log_content = f.read()
                 
-        # 3. Create a student manually
         response = self.client.post('/admin/users', data={
             'action': 'create',
             'username': 'testmanstudent',
@@ -118,32 +101,26 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             'phone': '9999999999'
         }, follow_redirects=True)
         
-        # 4. Assert response was successful
         self.assertIn(b'Successfully created student user: Test Manual Student', response.data)
         
-        # 5. Read LOG_FILE and find the newly appended email
         self.assertTrue(os.path.exists(LOG_FILE))
         with open(LOG_FILE, 'r', encoding='utf-8') as f:
             new_log_content = f.read()
             
         added_content = new_log_content[len(initial_log_content):]
         
-        # Verify email contents
         self.assertIn('To: testmanstudent@college.edu (Test Manual Student)', added_content)
         self.assertIn('👉 Login ID (Email): testmanstudent@college.edu', added_content)
         self.assertIn('👉 Password: tempPass123', added_content)
         self.assertIn('⚠️ IMPORTANT NOTICE: This is a default/temporary password.', added_content)
         self.assertIn('For security reasons, you are kindly requested to log in and change your password immediately.', added_content)
         
-        # Clean up database
         user = User.query.filter_by(username='testmanstudent').first()
         if user:
             db.session.delete(user)
             db.session.commit()
 
     def test_change_password(self):
-        """Test changing a user's password via the /auth/change-password route."""
-        # Create a test student and profile
         user = User(username='pwstudent', email='pwstudent@college.edu', role='student', name='PW Test Student')
         user.set_password('oldpass123')
         db.session.add(user)
@@ -154,13 +131,11 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
         db.session.commit()
         
         try:
-            # 1. Log in
             self.client.post('/auth/login', data={
                 'username': 'pwstudent',
                 'password': 'oldpass123'
             })
             
-            # 2. Change password
             response = self.client.post('/auth/change-password', data={
                 'current_password': 'oldpass123',
                 'new_password': 'newpass123',
@@ -170,26 +145,21 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn(b'Your password has been changed successfully.', response.data)
             
-            # 3. Reload user from DB and check passwords
             db.session.expire(user)
             db.session.refresh(user)
             self.assertTrue(user.check_password('newpass123'))
             self.assertFalse(user.check_password('oldpass123'))
         finally:
-            # Clean up
             db.session.delete(user)
             db.session.commit()
 
     def test_forgot_password_flow(self):
-        """Test requesting a password reset link and resetting the password."""
-        # Create a test student
         user = User(username='resetstudent', email='resetstudent@college.edu', role='student', name='Reset Test Student')
         user.set_password('oldpass123')
         db.session.add(user)
         db.session.commit()
         
         try:
-            # 1. Remember log size
             import os
             from email_utils import LOG_FILE
             initial_log_content = ""
@@ -197,13 +167,11 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
                 with open(LOG_FILE, 'r', encoding='utf-8') as f:
                     initial_log_content = f.read()
             
-            # 2. Request forgot password
             response = self.client.post('/auth/forgot-password', data={
                 'email': 'resetstudent@college.edu'
             }, follow_redirects=True)
             self.assertIn(b'A password reset link has been sent to your email. Check sent_emails.log!', response.data)
             
-            # 3. Read sent_emails.log to extract the reset link
             self.assertTrue(os.path.exists(LOG_FILE))
             with open(LOG_FILE, 'r', encoding='utf-8') as f:
                 new_log_content = f.read()
@@ -212,35 +180,29 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             self.assertIn('To: resetstudent@college.edu (Reset Test Student)', added_content)
             self.assertIn('👉 Reset Password Link:', added_content)
             
-            # Extract token or link. Example link: http://localhost:5000/auth/reset-password/<token>
             import re
             link_match = re.search(r'👉 Reset Password Link:\s*(https?://[^\s\n]+)', added_content)
             self.assertIsNotNone(link_match, "Reset password link not found in email log")
             reset_link = link_match.group(1)
             
-            # Extract the path from reset link (e.g. /auth/reset-password/<token>)
             parsed_path = '/' + reset_link.split('/', 3)[3]
             
-            # 4. Get the reset page
             get_response = self.client.get(parsed_path)
             self.assertEqual(get_response.status_code, 200)
             self.assertIn(b'Reset Password', get_response.data)
             self.assertIn(b'New Password', get_response.data)
             
-            # 5. Post the new password
             post_response = self.client.post(parsed_path, data={
                 'new_password': 'newpassword123',
                 'confirm_password': 'newpassword123'
             }, follow_redirects=True)
             self.assertIn(b'Your password has been reset successfully. Please log in.', post_response.data)
             
-            # 6. Verify password updated in database
             db.session.expire(user)
             db.session.refresh(user)
             self.assertTrue(user.check_password('newpassword123'))
             self.assertFalse(user.check_password('oldpass123'))
             
-            # 7. Verify we can log in with new password
             login_response = self.client.post('/auth/login', data={
                 'username': 'resetstudent',
                 'password': 'newpassword123'
@@ -249,19 +211,15 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             self.assertIn('/student/dashboard', login_response.headers['Location'])
             
         finally:
-            # Clean up
             db.session.delete(user)
             db.session.commit()
 
     def test_upload_subjects_csv(self):
-        """Test importing subjects and assigning faculty via CSV upload."""
-        # 1. Log in as admin
         self.client.post('/auth/login', data={
             'username': 'admin',
             'password': 'admin123'
         })
         
-        # 2. Create a test faculty user
         faculty_user = User(username='testfac', email='testfac@college.edu', role='faculty', name='Test Faculty')
         faculty_user.set_password('fac123')
         db.session.add(faculty_user)
@@ -272,7 +230,6 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
         db.session.commit()
         
         try:
-            # 3. Simulate uploading a CSV file
             import io
             csv_data = (
                 "subject_code,subject_name,course_code,faculty_email\n"
@@ -283,17 +240,14 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
                 'file': (io.BytesIO(csv_data.encode('utf-8')), 'subjects.csv')
             }, content_type='multipart/form-data', follow_redirects=True)
             
-            # Assert successful flash message
             self.assertIn(b'Subjects CSV Upload complete! Imported/Updated: 1, Skipped: 0.', response.data)
             
-            # 4. Query DB to verify Subject creation and assignment
             subject = Subject.query.filter_by(code='MCA-801').first()
             self.assertIsNotNone(subject)
             self.assertEqual(subject.name, 'Advanced AI and Agents')
             self.assertEqual(subject.faculty_id, faculty_user.id)
             
         finally:
-            # Clean up
             subject = Subject.query.filter_by(code='MCA-801').first()
             if subject:
                 db.session.delete(subject)
@@ -301,14 +255,11 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             db.session.commit()
 
     def test_upload_subjects_csv_missing_faculty(self):
-        """Test that uploading a subject with a non-existent faculty triggers a warning notification."""
-        # 1. Log in as admin
         self.client.post('/auth/login', data={
             'username': 'admin',
             'password': 'admin123'
         })
         
-        # 2. Simulate uploading a CSV file with a non-existent faculty email
         import io
         csv_data = (
             "subject_code,subject_name,course_code,faculty_email\n"
@@ -319,22 +270,17 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             'file': (io.BytesIO(csv_data.encode('utf-8')), 'subjects.csv')
         }, content_type='multipart/form-data', follow_redirects=True)
         
-        # Assert flash message contains warning about missing faculty
         self.assertIn(b'Warning: The following faculty emails do not exist: nonexistent_fac@college.edu.', response.data)
         
-        # Assert subject was not imported
         subject = Subject.query.filter_by(code='MCA-999').first()
         self.assertIsNone(subject)
 
     def test_results_system_flow(self):
-        """Test uploading student results via CSV as admin and viewing/calculating SGPA and CGPA as student."""
-        # 1. Log in as admin
         self.client.post('/auth/login', data={
             'username': 'admin',
             'password': 'admin123'
         })
         
-        # 2. Create test student, course, batch, subject
         student_user = User(username='testgpa', email='testgpa@college.edu', role='student', name='GPA Test Student')
         student_user.set_password('student123')
         db.session.add(student_user)
@@ -358,7 +304,6 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
         db.session.commit()
         
         try:
-            # 3. Simulate uploading results CSV
             import io
             csv_data = (
                 "roll_no,student_name,semester,sub1_code,sub1_marks,sub1_max,sub1_credits,sub2_code,sub2_marks,sub2_max,sub2_credits\n"
@@ -369,29 +314,24 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
                 'file': (io.BytesIO(csv_data.encode('utf-8')), 'results.csv')
             }, content_type='multipart/form-data', follow_redirects=True)
             
-            # Assert successful flash message
             self.assertIn(b'Results CSV Upload complete! Imported/Updated: 2 subject grades, Skipped/Invalid entries: 0.', upload_response.data)
             
-            # 4. Query DB to verify Results creation
             res1 = Result.query.filter_by(student_id=student_profile.id, subject_id=sub1.id).first()
             self.assertIsNotNone(res1)
             self.assertEqual(res1.marks_obtained, 85.0)
             self.assertEqual(res1.semester, 1)
             
-            # 5. Log in as student to check calculations
             self.client.get('/auth/logout')
             self.client.post('/auth/login', data={
                 'username': 'testgpa',
                 'password': 'student123'
             })
             
-            # Get Results page
             results_response = self.client.get('/student/results')
             self.assertEqual(results_response.status_code, 200)
             self.assertIn(b'SGPA: 8.5', results_response.data)
             self.assertIn(b'8.5 / 10.00', results_response.data)
             
-            # Verify CSV download route works
             download_response = self.client.get('/student/results/download')
             self.assertEqual(download_response.status_code, 200)
             self.assertEqual(download_response.headers['Content-Type'], 'text/csv')
@@ -399,7 +339,6 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             self.assertIn(b'MCA-902', download_response.data)
             
         finally:
-            # Clean up
             Result.query.filter_by(student_id=student_profile.id).delete()
             db.session.delete(sub1)
             db.session.delete(sub2)
@@ -408,54 +347,139 @@ class TestCollegeAnalyticsSystem(unittest.TestCase):
             db.session.commit()
 
     def test_attendance_management_flow(self):
-        """Test Admin managing attendance and student viewing and downloading attendance records."""
-        # 1. Log in as admin
         self.client.post('/auth/login', data={
             'username': 'admin',
             'password': 'admin123'
         })
         
-        # 2. Get admin attendance panel
         response = self.client.get('/admin/attendance?subject_id=1&batch_id=1&date=2026-08-08')
         self.assertEqual(response.status_code, 200)
         
-        # 3. Post attendance log as Admin (student profile 1 has ID 1)
         response_post = self.client.post('/admin/attendance', data={
             'subject_id': 1,
             'batch_id': 1,
             'date': '2026-08-08',
-            'status_1': 'on'  # present
+            'status_1': 'on'
         }, follow_redirects=True)
         self.assertIn(b'Attendance recorded for date: 2026-08-08', response_post.data)
         
-        # Verify db log
         att = Attendance.query.filter_by(student_id=1, subject_id=1, date=date(2026, 8, 8)).first()
         self.assertIsNotNone(att)
         self.assertEqual(att.status, 'Present')
         
-        # 4. Log in as student to check view & download
         self.client.get('/auth/logout')
         self.client.post('/auth/login', data={
             'username': 'goswami@college.edu',
             'password': 'SCASStudent123'
         })
         
-        # View attendance
         student_response = self.client.get('/student/attendance')
         self.assertEqual(student_response.status_code, 200)
         self.assertIn(b'My Attendance Registry', student_response.data)
         self.assertIn(b'Overall Attendance Rate', student_response.data)
         
-        # Download report
         download_response = self.client.get('/student/attendance/download')
         self.assertEqual(download_response.status_code, 200)
         self.assertEqual(download_response.headers['Content-Type'], 'text/csv')
         self.assertIn(b'Date,Subject Code,Subject Name,Status', download_response.data)
         self.assertIn(b'2026-08-08', download_response.data)
         
-        # Clean up
         Attendance.query.filter_by(student_id=1, subject_id=1, date=date(2026, 8, 8)).delete()
         db.session.commit()
+
+    def test_pre_post_assessment_analytics_and_gain_calculation(self):
+        g_high, interp_high, badge_high, abs_high = calculate_normalized_gain(48.0, 88.0)
+        self.assertEqual(g_high, 0.769)
+        self.assertEqual(interp_high, "High Gain (Exceptional)")
+        self.assertEqual(abs_high, 40.0)
+
+        g_med, interp_med, _, _ = calculate_normalized_gain(50.0, 70.0)
+        self.assertEqual(g_med, 0.4)
+        self.assertEqual(interp_med, "Medium Gain (Satisfactory)")
+
+        self.client.post('/auth/login', data={
+            'username': 'goswami@college.edu',
+            'password': 'SCASStudent123'
+        })
+
+        response = self.client.get('/student/assessment-analytics')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Pre-Test & Post-Test Analytics', response.data)
+        self.assertIn(b"Hake's Normalized Gain", response.data)
+        self.assertIn(b'Unit-Wise Pre-Test vs Post-Test Growth', response.data)
+
+        test_get = self.client.get('/student/test/1/1/pre-test')
+        self.assertEqual(test_get.status_code, 200)
+        self.assertIn(b'Unit 1: Finite Automata', test_get.data)
+        self.assertIn(b'Submit Pre Test', test_get.data)
+
+        test_post = self.client.post('/student/test/1/1/pre-test', data={
+            'q_1': 'A',
+            'q_2': 'B',
+            'q_3': 'B',
+            'q_4': 'A',
+            'q_5': 'C'
+        })
+        self.assertEqual(test_post.status_code, 200)
+        self.assertIn(b'Evaluation Completed', test_post.data)
+        self.assertIn(b'25.0 / 25.0', test_post.data)
+        self.assertIn(b'Mastery (Exemplary)', test_post.data)
+
+        saved_test = TestAssessment.query.filter_by(
+            student_id=1, subject_id=1, unit_number=1, test_type='pre-test'
+        ).first()
+        self.assertIsNotNone(saved_test)
+        self.assertEqual(saved_test.score, 25.0)
+        self.assertEqual(saved_test.percentage, 100.0)
+
+        csv_resp = self.client.get('/student/assessment-analytics/download')
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertEqual(csv_resp.headers['Content-Type'], 'text/csv')
+        self.assertIn(b'Student USN / Roll No,Student Name,Subject Code', csv_resp.data)
+        self.assertIn(b'MCA24004', csv_resp.data)
+
+    def test_faculty_and_admin_assessment_analytics(self):
+        self.client.post('/auth/login', data={
+            'username': 'cdpatel@college.edu',
+            'password': 'SCASFaculty123'
+        })
+
+        fac_resp = self.client.get('/faculty/assessment-analytics?subject_id=1&unit_number=1')
+        self.assertEqual(fac_resp.status_code, 200)
+        self.assertIn(b'Faculty Assessment & Learning Gain Analytics', fac_resp.data)
+        self.assertIn(b'Cohort Normalized Gain', fac_resp.data)
+        self.assertIn(b'Student Cohort Performance Matrix', fac_resp.data)
+
+        record_post = self.client.post('/faculty/assessment-analytics/record', data={
+            'subject_id': 1,
+            'unit_number': 1,
+            'test_type': 'post-test',
+            'score_1': '23.5',
+            'score_2': '24.5'
+        }, follow_redirects=True)
+        self.assertEqual(record_post.status_code, 200)
+        self.assertIn(b'Successfully recorded 2 post-test scores', record_post.data)
+
+        fac_csv = self.client.get('/faculty/assessment-analytics/download?subject_id=1&unit_number=1')
+        self.assertEqual(fac_csv.status_code, 200)
+        self.assertEqual(fac_csv.headers['Content-Type'], 'text/csv')
+        self.assertIn(b'Student USN / Roll No,Student Name,Subject Code', fac_csv.data)
+
+        self.client.get('/auth/logout')
+        self.client.post('/auth/login', data={
+            'username': 'admin',
+            'password': 'admin123'
+        })
+
+        admin_resp = self.client.get('/admin/assessment-analytics')
+        self.assertEqual(admin_resp.status_code, 200)
+        self.assertIn(b'Institutional Curricular & Assessment Analytics', admin_resp.data)
+        self.assertIn(b'Course & Subject Learning Gain Attribution', admin_resp.data)
+
+        admin_csv = self.client.get('/admin/assessment-analytics/download')
+        self.assertEqual(admin_csv.status_code, 200)
+        self.assertEqual(admin_csv.headers['Content-Type'], 'text/csv')
+        self.assertIn(b'Course Code,Course Name,Subject Code', admin_csv.data)
 
 if __name__ == '__main__':
     print("Executing system verification tests...")

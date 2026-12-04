@@ -4,7 +4,6 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
 
-# Path to log file for sent emails
 is_serverless = bool(
     os.environ.get('VERCEL') or 
     os.environ.get('VERCEL_ENV') or 
@@ -44,7 +43,6 @@ Smart College Portal Support Team
 ------------------------------------------------------------
 """
     
-    # 1. Always write to console in a nice box
     try:
         print("\n" + "="*80)
         print("✉️  MOCK MAIL TRANSPORT ACTIVATED")
@@ -59,7 +57,6 @@ Smart College Portal Support Team
             print(body.strip().encode('ascii', 'replace').decode('ascii'))
         print("="*80 + "\n")
     
-    # 2. Always append to the sent_emails.log file
     try:
         with open(LOG_FILE, 'a', encoding='utf-8') as f:
             f.write(f"\n--- MAIL SENT ON {datetime.now()} ---\n")
@@ -68,12 +65,10 @@ Smart College Portal Support Team
     except Exception as e:
         print(f"Error writing to sent_emails.log: {str(e)}")
 
-    # Check if this is a test/dummy email address
     if to_email.endswith('@college.edu') or to_email == 'your-email@gmail.com':
         print(f"Test Email Detected: Skipping real SMTP delivery to {to_email}.")
         return True
 
-    # 3. Attempt real SMTP delivery by loading credentials dynamically from .env
     env_vars = {}
     env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
     if os.path.exists(env_path):
@@ -107,7 +102,6 @@ Smart College Portal Support Team
     else:
         smtp_port = int(smtp_port)
         
-    # Check if app is in testing mode, skip real SMTP delivery
     try:
         from flask import current_app
         if current_app and current_app.config.get('TESTING'):
@@ -116,7 +110,6 @@ Smart College Portal Support Team
     except Exception:
         pass
 
-    # Check if using default placeholders, skip sending in that case to avoid timeouts/auth errors
     if smtp_user == 'your-email@gmail.com' or smtp_pass == 'your-app-password':
         print(f"SMTP Config: Using default credentials. Skipping SMTP delivery to {to_email}. Saved to sent_emails.log.")
         return True
@@ -137,7 +130,6 @@ Smart College Portal Support Team
             print(f"SMTP Success: Email sent to {to_email}")
         except Exception as e:
             print(f"SMTP Error: Failed to send real email to {to_email}. Error: {str(e)}")
-            # Fail silently so app doesn't crash during offline presentation
             
     return True
 
@@ -164,7 +156,6 @@ Smart College Portal Support Team
 ------------------------------------------------------------
 """
     
-    # 1. Always write to console in a nice box
     try:
         print("\n" + "="*80)
         print("✉️  MOCK MAIL TRANSPORT ACTIVATED")
@@ -179,7 +170,6 @@ Smart College Portal Support Team
             print(body.strip().encode('ascii', 'replace').decode('ascii'))
         print("="*80 + "\n")
     
-    # 2. Always append to the sent_emails.log file
     try:
         with open(LOG_FILE, 'a', encoding='utf-8') as f:
             f.write(f"\n--- MAIL SENT ON {datetime.now()} ---\n")
@@ -188,12 +178,10 @@ Smart College Portal Support Team
     except Exception as e:
         print(f"Error writing to sent_emails.log: {str(e)}")
 
-    # Check if this is a test/dummy email address
     if to_email.endswith('@college.edu') or to_email == 'your-email@gmail.com':
         print(f"Test Email Detected: Skipping real SMTP delivery to {to_email}.")
         return True
 
-    # 3. Attempt real SMTP delivery by loading credentials dynamically from .env
     env_vars = {}
     env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
     if os.path.exists(env_path):
@@ -227,7 +215,6 @@ Smart College Portal Support Team
     else:
         smtp_port = int(smtp_port)
         
-    # Check if app is in testing mode, skip real SMTP delivery
     try:
         from flask import current_app
         if current_app and current_app.config.get('TESTING'):
@@ -236,7 +223,6 @@ Smart College Portal Support Team
     except Exception:
         pass
 
-    # Check if using default placeholders, skip sending in that case to avoid timeouts/auth errors
     if smtp_user == 'your-email@gmail.com' or smtp_pass == 'your-app-password':
         print(f"SMTP Config: Using default credentials. Skipping SMTP delivery to {to_email}. Saved to sent_emails.log.")
         return True

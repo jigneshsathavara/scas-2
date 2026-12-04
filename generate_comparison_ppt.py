@@ -9,34 +9,30 @@ from pptx.enum.shapes import MSO_SHAPE
 
 def build_comparison_presentation():
     prs = Presentation()
-    # 16:9 Widescreen dimensions
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 
-    # Cohesive Color Palette
-    BG_DARK = RGBColor(15, 23, 42)          # Slate 900
-    CARD_BG = RGBColor(255, 255, 255)       # Pure White
-    NAVY_PRIMARY = RGBColor(26, 54, 93)     # #1A365D - Deep Navy
-    BLUE_ACCENT = RGBColor(49, 130, 206)    # #3182CE - Vibrant Blue
-    BLUE_LIGHT = RGBColor(235, 248, 255)    # Light Blue Tint
-    RED_ACCENT = RGBColor(220, 38, 38)      # #DC2626 - Crimson Red
-    RED_LIGHT = RGBColor(254, 242, 242)     # Light Red Tint
-    GREEN_ACCENT = RGBColor(22, 163, 74)    # #16A34A - Forest Green
-    GREEN_LIGHT = RGBColor(240, 253, 244)   # Light Green Tint
-    TEXT_LIGHT = RGBColor(248, 250, 252)     # White Text
-    TEXT_MUTED = RGBColor(100, 116, 139)    # Slate 500
-    TEXT_DARK = RGBColor(30, 41, 59)        # Slate 800
+    BG_DARK = RGBColor(15, 23, 42)
+    CARD_BG = RGBColor(255, 255, 255)
+    NAVY_PRIMARY = RGBColor(26, 54, 93)
+    BLUE_ACCENT = RGBColor(49, 130, 206)
+    BLUE_LIGHT = RGBColor(235, 248, 255)
+    RED_ACCENT = RGBColor(220, 38, 38)
+    RED_LIGHT = RGBColor(254, 242, 242)
+    GREEN_ACCENT = RGBColor(22, 163, 74)
+    GREEN_LIGHT = RGBColor(240, 253, 244)
+    TEXT_LIGHT = RGBColor(248, 250, 252)
+    TEXT_MUTED = RGBColor(100, 116, 139)
+    TEXT_DARK = RGBColor(30, 41, 59)
 
     blank_layout = prs.slide_layouts[6]
 
     def add_header(slide, title_text, category_text="SCAS COMPARATIVE STUDY & EVALUATION"):
-        # Header banner
         banner = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.1))
         banner.fill.solid()
         banner.fill.fore_color.rgb = NAVY_PRIMARY
         banner.line.fill.background()
 
-        # Category / Subtitle
         tx_cat = slide.shapes.add_textbox(Inches(0.8), Inches(0.12), Inches(11.7), Inches(0.28))
         tf_c = tx_cat.text_frame
         tf_c.margin_left = tf_c.margin_top = tf_c.margin_right = tf_c.margin_bottom = 0
@@ -47,7 +43,6 @@ def build_comparison_presentation():
         p_c.font.color.rgb = BLUE_ACCENT
         p_c.font.name = 'Segoe UI'
 
-        # Main Title
         tx_t = slide.shapes.add_textbox(Inches(0.8), Inches(0.42), Inches(11.7), Inches(0.55))
         tf_t = tx_t.text_frame
         tf_t.margin_left = tf_t.margin_top = tf_t.margin_right = tf_t.margin_bottom = 0
@@ -58,7 +53,6 @@ def build_comparison_presentation():
         p_t.font.color.rgb = TEXT_LIGHT
         p_t.font.name = 'Segoe UI'
 
-        # Footer
         tx_foot = slide.shapes.add_textbox(Inches(0.8), Inches(7.1), Inches(11.7), Inches(0.3))
         p_f = tx_foot.text_frame.paragraphs[0]
         p_f.text = "Smart College Analytics System (SCAS) vs Legacy System | MCA Comparative Study"
@@ -66,9 +60,6 @@ def build_comparison_presentation():
         p_f.font.color.rgb = TEXT_MUTED
         p_f.font.name = 'Segoe UI'
 
-    # =========================================================================
-    # SLIDE 1: Title Slide (Dark Themed, High Visual Impact)
-    # =========================================================================
     s1 = prs.slides.add_slide(blank_layout)
     bg1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(7.5))
     bg1.fill.solid()
@@ -158,25 +149,16 @@ def build_comparison_presentation():
         p_pt.font.size = Pt(11)
         p_pt.font.color.rgb = TEXT_LIGHT
 
-    # =========================================================================
-    # SLIDE 2: Full-Slide High-Resolution Infographic Visual
-    # =========================================================================
     infographic_path = os.path.join(os.getcwd(), "scas_vs_old_system_infographic.png")
     if os.path.exists(infographic_path):
         s2 = prs.slides.add_slide(blank_layout)
         s2.shapes.add_picture(infographic_path, Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
 
-    # =========================================================================
-    # SLIDE 3: Full-Slide High-Resolution Workflow Architecture Visual
-    # =========================================================================
     workflow_path = os.path.join(os.getcwd(), "scas_vs_old_system_workflow_diagram.png")
     if os.path.exists(workflow_path):
         s3 = prs.slides.add_slide(blank_layout)
         s3.shapes.add_picture(workflow_path, Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
 
-    # =========================================================================
-    # SLIDE 4: Comprehensive Comparison Matrix (Table View)
-    # =========================================================================
     s4 = prs.slides.add_slide(blank_layout)
     add_header(s4, "FEATURE-BY-FEATURE COMPARISON MATRIX", "DETAILED MODULE EVALUATION")
 
@@ -230,9 +212,6 @@ def build_comparison_presentation():
             elif col_idx == 2:
                 p.font.color.rgb = RGBColor(21, 128, 61)
 
-    # =========================================================================
-    # SLIDE 5: Visual Step-by-Step Flow Dynamics
-    # =========================================================================
     s5 = prs.slides.add_slide(blank_layout)
     add_header(s5, "STEP-BY-STEP WORKFLOW DYNAMICS", "PROCESS COMPARISON")
 
@@ -255,7 +234,6 @@ def build_comparison_presentation():
         p.font.color.rgb = TEXT_LIGHT
         p.alignment = PP_ALIGN.CENTER
 
-        # Old Box
         old_box = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left_pos, Inches(1.9), col_width, Inches(2.2))
         old_box.fill.solid()
         old_box.fill.fore_color.rgb = RED_LIGHT
@@ -281,7 +259,6 @@ def build_comparison_presentation():
             p_t.font.size = Pt(9.5)
             p_t.font.color.rgb = TEXT_DARK
 
-        # SCAS Box
         scas_box = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left_pos, Inches(4.3), col_width, Inches(2.5))
         scas_box.fill.solid()
         scas_box.fill.fore_color.rgb = GREEN_LIGHT
@@ -307,9 +284,6 @@ def build_comparison_presentation():
             p_t.font.size = Pt(9.5)
             p_t.font.color.rgb = TEXT_DARK
 
-    # =========================================================================
-    # SLIDE 6: Quantitative Performance Metrics & Impact (Visual Scorecards)
-    # =========================================================================
     s6 = prs.slides.add_slide(blank_layout)
     add_header(s6, "QUANTITATIVE PERFORMANCE METRICS & EFFICIENCY GAINS", "MEASURABLE IMPACT STUDY")
 
@@ -407,9 +381,6 @@ def build_comparison_presentation():
         p_d.font.color.rgb = TEXT_MUTED
         p_d.space_before = Pt(4)
 
-    # =========================================================================
-    # SLIDE 7: Stakeholder Impact Breakdown (Admin, Faculty, Student)
-    # =========================================================================
     s7 = prs.slides.add_slide(blank_layout)
     add_header(s7, "STAKEHOLDER BENEFITS: BEFORE VS AFTER SCAS", "VALUE PROPOSITION ANALYSIS")
 
@@ -519,9 +490,6 @@ def build_comparison_presentation():
             p_item.font.size = Pt(9.5)
             p_item.font.color.rgb = TEXT_DARK
 
-    # =========================================================================
-    # SLIDE 8: Summary & Strategic Conclusion
-    # =========================================================================
     s8 = prs.slides.add_slide(blank_layout)
     add_header(s8, "SUMMARY & STRATEGIC CONCLUSION", "CONCLUSION & IMPACT")
 
@@ -562,7 +530,6 @@ def build_comparison_presentation():
         r2.font.color.rgb = TEXT_DARK
         p.space_after = Pt(10)
 
-    # Save output
     output_filename = "SCAS_vs_Old_System_Comparison.pptx"
     output_path = os.path.join(os.getcwd(), output_filename)
     prs.save(output_path)

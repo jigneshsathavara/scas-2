@@ -9,7 +9,6 @@
 </div>
 
 <div class="chart-grid" style="grid-template-columns: 1fr 2fr;">
-    <!-- Dues & Billing Panel -->
     <div style="display: flex; flex-direction: column; gap: 1.5rem;">
         <div class="panel">
             <div class="panel-header">
@@ -46,7 +45,6 @@
         </div>
     </div>
     
-    <!-- Billing History Panel -->
     <div class="panel">
         <div class="panel-header">
             <h3 class="panel-title">Transaction Ledger</h3>
@@ -115,7 +113,6 @@
     </div>
 </div>
 
-<!-- ================= MOCK CHECKOUT OVERLAY ================= -->
 <div id="checkoutModal" class="modal-backdrop" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
     <div class="panel" style="width: 100%; max-width: 420px; background: var(--bg-secondary); border-radius: 24px; padding: 2rem; box-shadow: var(--card-shadow);">
         <div class="panel-header" style="border-bottom: none; margin-bottom: 1rem; padding-bottom: 0;">
@@ -125,7 +122,6 @@
             </button>
         </div>
         
-        <!-- Mock Credit Card graphic element -->
         <div style="background: linear-gradient(135deg, #4f46e5, #06b6d4); color: white; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25); display: flex; flex-direction: column; justify-content: space-between; height: 160px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <i data-lucide="graduation-cap" style="width: 32px; height: 32px; opacity: 0.8;"></i>
@@ -196,7 +192,6 @@
     }
     
     function formatCardNumber(input) {
-        // Strip non-digits and add spaces every 4 characters
         let v = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
         let matches = v.match(/\d{4,16}/g);
         let match = matches && matches[0] || '';

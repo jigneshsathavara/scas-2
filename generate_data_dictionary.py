@@ -1,7 +1,3 @@
-"""
-Generate SCAS Data Dictionary PDF matching the exact 'Data Dict Demo' format
-from media_1791016747998.png.
-"""
 
 import os
 from reportlab.lib.pagesizes import A4
@@ -12,7 +8,6 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
-# --- Canvas for Running Headers and Footers ---
 class NumberedCanvas(canvas.Canvas):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -32,7 +27,6 @@ class NumberedCanvas(canvas.Canvas):
 
     def draw_page_decorations(self, page_count):
         self.saveState()
-        # Top Header (Only on content pages, after cover if needed)
         self.setFont('Helvetica-Bold', 9)
         self.setFillColor(colors.HexColor('#1E293B'))
         self.drawString(36, 812, "Student Central Administrative System (SCAS)")
@@ -40,28 +34,23 @@ class NumberedCanvas(canvas.Canvas):
         self.setFillColor(colors.HexColor('#64748B'))
         self.drawRightString(559, 812, "Section 4.2 Data Dictionary")
         
-        # Header dividing rule
         self.setStrokeColor(colors.HexColor('#CBD5E1'))
         self.setLineWidth(0.75)
         self.line(36, 804, 559, 804)
 
-        # Bottom Footer
         self.setFont('Helvetica-Bold', 8.5)
-        self.setFillColor(colors.HexColor('#B91C1C')) # Ganpat University primary maroon
+        self.setFillColor(colors.HexColor('#B91C1C'))
         self.drawString(36, 28, "Ganpat University | AMPICS")
         self.setFont('Helvetica', 8)
         self.setFillColor(colors.HexColor('#64748B'))
         self.drawString(180, 28, "•   BCA / MCA Project Technical Documentation")
         self.drawRightString(559, 28, f"Page {self._pageNumber} of {page_count}")
         
-        # Footer dividing rule
         self.setStrokeColor(colors.HexColor('#CBD5E1'))
         self.setLineWidth(0.75)
         self.line(36, 38, 559, 38)
         self.restoreState()
 
-
-# --- Full Table Data Specifications ---
 DATA_DICTIONARY_TABLES = [
     {
         "table_no": "4.2.1",
@@ -250,7 +239,6 @@ DATA_DICTIONARY_TABLES = [
     }
 ]
 
-# Demo table from user's screenshot
 DEMO_TABLE = {
     "table_no": "DEMO SPECIFICATION",
     "table_name": "companies",
@@ -264,13 +252,7 @@ DEMO_TABLE = {
     ]
 }
 
-
 def build_data_dict_table(t_info, styles):
-    """
-    Constructs a ReportLab table matching the exact visual design of the demo image:
-    Top Box: Table Name, Description, Constraints in a rectangular bordered container.
-    Directly connected underneath: Grid table with Field No., Field Name, Type, Size, Constraints, Description.
-    """
     meta_p_style = ParagraphStyle(
         'MetaPara',
         parent=styles['Normal'],
@@ -286,13 +268,13 @@ def build_data_dict_table(t_info, styles):
         fontName='Helvetica-Bold',
         fontSize=9,
         leading=11,
-        alignment=1, # Center
+        alignment=1,
         textColor=colors.black
     )
     th_left = ParagraphStyle(
         'THLeft',
         parent=th_style,
-        alignment=0 # Left
+        alignment=0
     )
     
     td_style = ParagraphStyle(
@@ -306,20 +288,15 @@ def build_data_dict_table(t_info, styles):
     td_center = ParagraphStyle(
         'TDCenter',
         parent=td_style,
-        alignment=1 # Center
+        alignment=1
     )
     
-    # Meta box text: 3 lines formatted like the demo image
     meta_html = (
         f"<b>Table Name:</b> {t_info['table_name']}<br/>"
         f"<b>Description:</b> {t_info['description']}<br/>"
         f"<b>Constraints:</b> {t_info['constraints']}"
     )
     
-    # Construct rows:
-    # Row 0: Meta box (spans all 6 columns)
-    # Row 1: Table headers
-    # Row 2+: Data rows
     table_rows = [
         [Paragraph(meta_html, meta_p_style), '', '', '', '', ''],
         [
@@ -343,42 +320,32 @@ def build_data_dict_table(t_info, styles):
             Paragraph(f_desc, td_style)
         ])
     
-    # Styling to match the demo image perfectly
-    # Total width = 525 pt (A4 width 595.27 - 70 margin = 525.27 pt)
     col_widths = [45, 105, 52, 38, 125, 160]
     
     style_commands = [
-        # Span row 0 across all 6 columns
         ('SPAN', (0, 0), (5, 0)),
         
-        # Border around the top meta box
         ('BOX', (0, 0), (5, 0), 1.0, colors.black),
         
-        # Padding for meta box
         ('TOPPADDING', (0, 0), (5, 0), 6),
         ('BOTTOMPADDING', (0, 0), (5, 0), 6),
         ('LEFTPADDING', (0, 0), (5, 0), 8),
         ('RIGHTPADDING', (0, 0), (5, 0), 8),
         
-        # Grid table borders: row 1 to bottom
         ('BOX', (0, 1), (5, -1), 1.0, colors.black),
         ('INNERGRID', (0, 1), (5, -1), 1.0, colors.black),
         
-        # Vertical alignment
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         
-        # Padding for grid cells
         ('TOPPADDING', (0, 1), (-1, -1), 5),
         ('BOTTOMPADDING', (0, 1), (-1, -1), 5),
         ('LEFTPADDING', (0, 1), (-1, -1), 5),
         ('RIGHTPADDING', (0, 1), (-1, -1), 5),
         
-        # Crisp white background (as in the demo image)
         ('BACKGROUND', (0, 0), (-1, -1), colors.white),
     ]
     
     return Table(table_rows, colWidths=col_widths, style=TableStyle(style_commands))
-
 
 def generate_pdf(output_path):
     doc = SimpleDocTemplate(
@@ -453,9 +420,6 @@ def generate_pdf(output_path):
 
     story = []
     
-    # ----------------------------------------------------
-    # COVER / OVERVIEW PAGE
-    # ----------------------------------------------------
     story.append(Spacer(1, 10))
     story.append(Paragraph("GANPAT UNIVERSITY", badge_style))
     story.append(Paragraph("ACHARYA MOTIBHAI PATEL INSTITUTE OF COMPUTER STUDIES (AMPICS)", ParagraphStyle('AMPICS', parent=badge_style, fontSize=9, textColor=colors.HexColor('#64748B'))))
@@ -479,7 +443,6 @@ def generate_pdf(output_path):
     ))
     story.append(Spacer(1, 10))
     
-    # Demo reference table preview
     story.append(Paragraph("<b>Reference Design Standard (Demo Specification):</b>", ParagraphStyle('RefH', parent=body_style, fontName='Helvetica-Bold', textColor=colors.HexColor('#047857'))))
     story.append(Spacer(1, 6))
     demo_table_flowable = build_data_dict_table(DEMO_TABLE, styles)
@@ -490,10 +453,8 @@ def generate_pdf(output_path):
         ParagraphStyle('NoteSub', parent=body_style, fontName='Helvetica-Oblique', fontSize=8.5, textColor=colors.HexColor('#64748B'))
     ))
     
-    # Clean page break before Master Index
     story.append(PageBreak())
     
-    # Summary of 13 SCAS Tables
     story.append(Spacer(1, 10))
     story.append(Paragraph("<b>2. Master Index of SCAS System Tables (13 Entities)</b>", h2_style))
     story.append(Paragraph(
@@ -551,22 +512,16 @@ def generate_pdf(output_path):
     )
     story.append(idx_table)
     
-    # ----------------------------------------------------
-    # DEDICATED PAGES FOR EACH OF THE 13 SCAS TABLES
-    # ----------------------------------------------------
     for table_info in DATA_DICTIONARY_TABLES:
         story.append(PageBreak())
         
-        # Header banner for each table
         story.append(Spacer(1, 5))
         story.append(Paragraph(f"<b>Table {table_info['table_no']}: {table_info['table_name']}</b>", section_tag_style))
         story.append(Spacer(1, 4))
         
-        # Build Table element
         table_flowable = build_data_dict_table(table_info, styles)
         story.append(table_flowable)
         
-        # Relational Context Card underneath the table
         story.append(Spacer(1, 14))
         rel_box = [
             [Paragraph(
@@ -587,7 +542,6 @@ def generate_pdf(output_path):
         ]))
         story.append(rel_table)
 
-    # Build PDF with NumberedCanvas
     doc.build(story, canvasmaker=NumberedCanvas)
     print(f"Data Dictionary PDF successfully generated at: {output_path}")
 
@@ -595,7 +549,6 @@ if __name__ == '__main__':
     target_path = os.path.join(r"d:\SCAS-HG-OR\scas-final", "SCAS_Data_Dictionary.pdf")
     generate_pdf(target_path)
     
-    # Also copy to root workspace directory
     import shutil
     root_target = os.path.join(r"d:\SCAS-HG-OR", "SCAS_Data_Dictionary.pdf")
     shutil.copyfile(target_path, root_target)

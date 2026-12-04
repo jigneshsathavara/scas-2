@@ -1,3 +1,11 @@
 subject_code,subject_name,course_code,faculty_email
-MCA-101,Python Web Development,MCA,cdpatel@college.edu
-MCA-102,Advanced Database Systems,MCA,sanjaybhai@college.edu
+MCA-101,Python Full Stack Web Dev,MCA,rajesh.verma@college.edu
+MCA-102,Advanced Database Systems & NoSQL,MCA,radhika.sharma@college.edu
+MCA-103,Software Testing & QA,MCA,neha.gupta@college.edu
+MCA-104,Theory of Computation,MCA,cdpatel@college.edu
+MCA-105,Compiler Design,MCA,sanjaybhai@college.edu
+MCA-106,Cloud Architecture & DevOps,MCA,vikram.malhotra@college.edu
+MCA-107,Network Security & Crypto,MCA,ananya.roy@college.edu
+MCA-108,Machine Learning & Analytics,MCA,radhika.sharma@college.edu
+BCA-501,Enterprise Java & Spring,BCA,rajesh.verma@college.edu
+BCA-502,Computer Networks & Routing,BCA,vikram.malhotra@college.edu

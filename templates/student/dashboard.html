@@ -8,7 +8,6 @@
     </div>
 </div>
 
-<!-- Metrics Summary Grid -->
 <div class="card-grid">
     <div class="metric-card">
         <div class="metric-info">
@@ -60,7 +59,6 @@
 {% endif %}
 
 <div class="chart-grid">
-    <!-- Subject Attendance Chart -->
     <div class="panel">
         <div class="panel-header">
             <h3 class="panel-title">Subject-wise Attendance Distribution</h3>
@@ -71,7 +69,6 @@
         </div>
     </div>
     
-    <!-- Next/Today's lectures -->
     <div class="panel" style="display: flex; flex-direction: column;">
         <div class="panel-header">
             <h3 class="panel-title">Lectures Scheduled Today</h3>
@@ -111,7 +108,6 @@
     const textSecondary = getThemeColor('--text-secondary');
     const borderColor = getThemeColor('--border-color');
     
-    // Parse Flask lists
     const subjectAttendance = {{ subject_attendance | tojson }};
     const labels = subjectAttendance.map(item => item.subject_code);
     const rates = subjectAttendance.map(item => item.rate);
@@ -121,7 +117,6 @@
     const dangerColor = getThemeColor('--color-danger') || '#f43f5e';
     const primaryColor = getThemeColor('--accent-primary') || '#8b5cf6';
 
-    // Bar Colors: Highlight subjects below 75% in red, others in violet
     const barColors = subjectAttendance.map(item => item.rate < 75.0 ? `rgba(${dangerColorRGB}, 0.75)` : `rgba(${primaryColorRGB}, 0.75)`);
     const borderColors = subjectAttendance.map(item => item.rate < 75.0 ? dangerColor : primaryColor);
 

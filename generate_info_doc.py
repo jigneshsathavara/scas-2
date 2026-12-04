@@ -10,26 +10,22 @@ from docx.oxml.ns import nsdecls
 def create_info_document():
     doc = docx.Document()
 
-    # Define color palette
-    PRIMARY_COLOR = RGBColor(26, 54, 93)     # Deep Navy (#1A365D)
-    SECONDARY_COLOR = RGBColor(49, 130, 206) # Blue Accent (#3182CE)
-    DARK_TEXT = RGBColor(45, 55, 72)         # Slate Gray (#2D3748)
-    MUTED_TEXT = RGBColor(113, 128, 150)     # Muted Gray (#718096)
+    PRIMARY_COLOR = RGBColor(26, 54, 93)
+    SECONDARY_COLOR = RGBColor(49, 130, 206)
+    DARK_TEXT = RGBColor(45, 55, 72)
+    MUTED_TEXT = RGBColor(113, 128, 150)
 
-    # Set Margins (1 inch all sides)
     for section in doc.sections:
         section.top_margin = Inches(1)
         section.bottom_margin = Inches(1)
         section.left_margin = Inches(1)
         section.right_margin = Inches(1)
 
-    # Base Normal Style
     normal_style = doc.styles['Normal']
     normal_style.font.name = 'Segoe UI'
     normal_style.font.size = Pt(11)
     normal_style.font.color.rgb = DARK_TEXT
 
-    # Helper Functions
     def add_main_title(text):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -114,11 +110,9 @@ def create_info_document():
         cell = tbl.cell(0, 0)
         cell.width = Inches(6.5)
         
-        # Set shading background
         shading = parse_xml(r'<w:shd {} w:fill="EBF8FF"/>'.format(nsdecls('w')))
         cell._tc.get_or_add_tcPr().append(shading)
         
-        # Set left border thick blue
         borders = parse_xml(r'''
             <w:tcBorders {} >
                 <w:top w:val="none"/>
@@ -173,11 +167,6 @@ def create_info_document():
                     run.font.size = Pt(9.5)
                     run.font.color.rgb = DARK_TEXT
 
-    # -------------------------------------------------------------
-    # DOCUMENT CONTENT GENERATION
-    # -------------------------------------------------------------
-
-    # Main Title
     add_main_title("Smart College Analytics System (SCAS)")
     add_subtitle("Project Profile, System Study, Analysis & Development Environment")
 
@@ -186,14 +175,10 @@ def create_info_document():
         "PROJECT DOCUMENTATION"
     )
 
-    # =============================================================
-    # SECTION 1: INTRODUCTION
-    # =============================================================
     add_h1("1 INTRODUCTION")
     add_p("The Smart College Analytics System (SCAS) is an enterprise-grade web application and continuous assessment analytics portal developed for higher education institutions. It connects Students, Faculty Members, and System Administrators into a unified digital ecosystem to streamline academic tracking, attendance management, internal mark processing, fee collection, and career placement preparation.")
     add_p("Goal of the System: To replace manual, paper-based academic workflows with an automated, cloud-ready digital platform that improves operational speed, data accuracy, performance insights, and overall institutional efficiency.")
 
-    # 1.1 Project Profile
     add_h2("1.1 Project Profile")
     add_bullet("Smart College Analytics System (SCAS)", "Project Title: ")
     add_bullet("Web-Based Education ERP & Academic Analytics Portal", "Project Category: ")
@@ -204,19 +189,14 @@ def create_info_document():
     add_bullet("Python smtplib, MIME Transport, Local Sent Email Logger", "Email & Notification Engine: ")
     add_bullet("Administrator, Faculty, and Enrolled Students", "Target User Roles: ")
 
-    # 1.2 About the Organization
     add_h2("1.2 About the Organization")
     add_bullet(" The project is developed for the Department of Computer Science & Applications, dedicated to providing high-quality computer applications education, research excellence, and continuous evaluation.", "Academic Institution: ")
     add_bullet(" Transitioning from legacy manual paper registers and spreadsheet-based mark calculations to a modern, centralized cloud-ready digital infrastructure.", "Digital Transformation Goal: ")
     add_bullet(" Empowering students and faculty with real-time academic performance dashboards, interactive SGPA/CGPA analytics graphs, and attendance risk alerts.", "Student-Centric Analytics: ")
     add_bullet(" Enhancing student career readiness through integrated mock placement aptitude tests, digital fee payment tracking, and transparent leave application workflows.", "Career & Operations Focus: ")
 
-    # =============================================================
-    # SECTION 2: SYSTEM STUDY AND ANALYSIS
-    # =============================================================
     add_h1("2 SYSTEM STUDY AND ANALYSIS")
 
-    # 2.1 Problem Statement
     add_h2("2.1 Problem Statement")
     add_p("Modern educational institutions struggle with fragmented, paper-based administrative operations. Manual handling of student attendance, internal marks processing, fee tracking, and leave requests leads to significant operational bottlenecks:")
     add_bullet(" Manual entry in attendance registers and Excel sheets frequently causes calculation mistakes in end-semester eligibility percentages.", "High Calculation Error Rates: ")
@@ -225,11 +205,9 @@ def create_info_document():
     add_bullet(" Student fee management relies on physical ledgers and offline counters, causing long student queues and payment status tracking errors.", "Manual Fee Record-Keeping: ")
     add_bullet(" Written paper leave and duty applications get misplaced easily, leading to delayed faculty/admin approvals and unrecorded student absences.", "Paper-Based Leave Requests: ")
 
-    # 2.2 Existing System
     add_h2("2.2 Existing System")
     add_p("The existing academic workflow in traditional colleges relies heavily on manual methods, physical registers, isolated Microsoft Excel spreadsheets, paper notices on bulletin boards, and offline fee payment counters.")
 
-    # 2.2.1 Drawbacks
     add_h3("2.2.1 Drawbacks of the Existing System")
     add_bullet(" Student records, attendance details, and mark sheets are stored separately across departments, causing data duplication and conflicting entries.", "1. Data Redundancy & Inconsistency: ")
     add_bullet(" Faculty spend significant manual hours compiling register entries, calculating SGPA/CGPA scores, and checking attendance eligibility.", "2. High Administrative Overhead: ")
@@ -237,11 +215,9 @@ def create_info_document():
     add_bullet(" Important college announcements, timetable changes, and fee due reminders rely on physical flyers, which fail to reach students promptly.", "4. Delayed Communication: ")
     add_bullet(" Traditional academic systems operate in isolation from career recruitment activities, lacking built-in tools for placement preparation.", "5. No Placement Test Integration: ")
 
-    # 2.3 Proposed System
     add_h2("2.3 Proposed System")
     add_p("The proposed Smart College Analytics System (SCAS) introduces a modern, web-based platform with role-segmented portals for Students, Faculty, and Administrators. It automates attendance logging, internal mark processing, fee receipt generation, notice broadcasting, and placement readiness into a unified digital dashboard.")
 
-    # 2.3.1 Advantages / Comparison Study
     add_h3("2.3.1 Advantages / Comparison Study")
     add_p("Below is a detailed comparison highlighting the key advantages of the Proposed SCAS Platform over the Existing Manual System:")
 
@@ -258,7 +234,6 @@ def create_info_document():
     t_comp = doc.add_table(rows=1, cols=3)
     style_table(t_comp, [2.0, 2.2, 2.3], headers_comp, comp_data)
 
-    # 2.3.2 Modules (with short description)
     add_h3("2.3.2 System Modules (with short description)")
 
     modules = [
@@ -274,12 +249,8 @@ def create_info_document():
     for title, desc in modules:
         add_bullet(desc, f"{title}: ")
 
-    # =============================================================
-    # SECTION 3: DEVELOPMENT ENVIRONMENT
-    # =============================================================
     add_h1("3 DEVELOPMENT ENVIRONMENT")
 
-    # 3.1 Hardware Requirement
     add_h2("3.1 Hardware Requirement")
     add_p("To run the SCAS application smoothly across development, testing, and client deployment environments, the following hardware specifications are required:")
 
@@ -289,7 +260,6 @@ def create_info_document():
     add_bullet("1366 x 768 minimum resolution (1920 x 1080 Full HD recommended).", "Display Monitor: ")
     add_bullet("Standard LAN / Wi-Fi internet connection for network access and SMTP transport.", "Network Interface: ")
 
-    # 3.2 Software Requirement
     add_h2("3.2 Software Requirement")
     add_p("The software environment required to develop, build, and deploy the SCAS platform includes:")
 
@@ -300,10 +270,8 @@ def create_info_document():
     add_bullet("Visual Studio Code (VS Code), Git Version Control, Postman, Vite CLI Tooling.", "Development Tools / IDE: ")
     add_bullet("Google Chrome, Mozilla Firefox, or Microsoft Edge.", "Web Browser: ")
 
-    # 3.3 Programming Environment
     add_h2("3.3 Programming Environment")
 
-    # 3.3.1 About Front-End
     add_h3("3.3.1 About Front-End")
     add_p("The front-end of SCAS is designed as a modern, responsive Single Page Application (SPA) providing an interactive user experience across desktop and mobile browsers:")
 
@@ -313,7 +281,6 @@ def create_info_document():
     add_bullet("Renders dynamic visual charts for GPA progression trends, subject-wise attendance distribution, and performance radar charts.", "Chart.js & react-chartjs-2: ")
     add_bullet("Provides clean, intuitive vector iconography across all dashboard panels and navigation menus.", "Lucide React Icons: ")
 
-    # 3.3.2 About Back-End
     add_h3("3.3.2 About Back-End")
     add_p("The back-end of SCAS is engineered with Python and Flask, delivering a RESTful web service architecture for secure data handling and business logic execution:")
 
@@ -323,7 +290,6 @@ def create_info_document():
     add_bullet("Provides secure password hashing (`generate_password_hash`) and checking for safe user authentication.", "Werkzeug Security: ")
     add_bullet("Automated email dispatch module for sending account activation credentials and password reset notifications via SMTP with local logging fallback.", "SMTP Mail Transport: ")
 
-    # Save Document
     doc_path = os.path.join(os.getcwd(), "info.docx")
     doc.save(doc_path)
     print(f"Info document successfully created at: {doc_path}")

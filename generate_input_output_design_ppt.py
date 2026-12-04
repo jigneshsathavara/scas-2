@@ -1,8 +1,3 @@
-"""
-Smart College Analytics System (SCAS)
-Master Script: Generate Comprehensive Input Design & Output Design Presentation (.pptx)
-Aligned with Relational Database Data Dictionary (13 MySQL Tables)
-"""
 
 import os
 import sys
@@ -14,7 +9,6 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 
 def add_run(p, text, bold=False, color=None, size=None, font_name='Segoe UI', italic=False):
-    """Helper to safely append a styled run to a python-pptx paragraph."""
     run = p.add_run()
     run.text = text
     run.font.name = font_name
@@ -27,7 +21,6 @@ def add_run(p, text, bold=False, color=None, size=None, font_name='Segoe UI', it
     return run
 
 def create_card(slide, left, top, width, height, bg_color, border_color=None, border_width=Pt(1)):
-    """Helper to create a solid rounded rectangle card."""
     card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
     card.fill.solid()
     card.fill.fore_color.rgb = bg_color
@@ -39,13 +32,11 @@ def create_card(slide, left, top, width, height, bg_color, border_color=None, bo
     return card
 
 def draw_window_bar(slide, left, top, width, title_text, bg_color):
-    """Draws a window / dialog header bar with macOS/modern style traffic light control dots."""
     bar = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, Inches(0.36))
     bar.fill.solid()
     bar.fill.fore_color.rgb = bg_color
     bar.line.fill.background()
 
-    # Three window control dots
     dots = [RGBColor(239, 68, 68), RGBColor(245, 158, 11), RGBColor(34, 197, 94)]
     for i, c in enumerate(dots):
         d = slide.shapes.add_shape(MSO_SHAPE.OVAL, left + Inches(0.12 + i * 0.16), top + Inches(0.11), Inches(0.11), Inches(0.11))
@@ -53,7 +44,6 @@ def draw_window_bar(slide, left, top, width, title_text, bg_color):
         d.fill.fore_color.rgb = c
         d.line.fill.background()
 
-    # Title text
     tx = slide.shapes.add_textbox(left + Inches(0.68), top + Inches(0.03), width - Inches(0.75), Inches(0.3))
     tf = tx.text_frame
     tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
@@ -65,11 +55,9 @@ def draw_window_bar(slide, left, top, width, title_text, bg_color):
     p.font.name = 'Segoe UI'
 
 def style_spec_table(table, col_widths, headers, data, header_bg, text_light, row_alt, card_bg, navy_primary, fk_color, red_accent, green_accent, text_dark):
-    """Styles a 5-column specification table for inputs/outputs."""
     for i, w in enumerate(col_widths):
         table.columns[i].width = w
 
-    # Header Row
     for j, h in enumerate(headers):
         cell = table.cell(0, j)
         cell.fill.solid()
@@ -90,7 +78,6 @@ def style_spec_table(table, col_widths, headers, data, header_bg, text_light, ro
         else:
             p.alignment = PP_ALIGN.LEFT
 
-    # Data Rows
     for r_idx, row in enumerate(data):
         bg = row_alt if r_idx % 2 == 1 else card_bg
         for c_idx, val in enumerate(row):
@@ -107,36 +94,32 @@ def style_spec_table(table, col_widths, headers, data, header_bg, text_light, ro
             p.font.name = 'Segoe UI'
             p.font.size = Pt(8.0)
 
-            if c_idx == 0:  # Field / Attribute
+            if c_idx == 0:
                 p.font.bold = True
                 p.font.color.rgb = navy_primary
-            elif c_idx == 1:  # Control / Format
+            elif c_idx == 1:
                 p.font.color.rgb = RGBColor(67, 56, 202)
                 p.font.size = Pt(7.8)
-            elif c_idx == 2:  # Data Type & Length
+            elif c_idx == 2:
                 p.alignment = PP_ALIGN.CENTER
                 p.font.name = 'Consolas'
                 p.font.size = Pt(7.8)
                 p.font.color.rgb = fk_color
-            elif c_idx == 3:  # Required
+            elif c_idx == 3:
                 p.alignment = PP_ALIGN.CENTER
                 p.font.bold = True
                 if "YES" in str(val).upper():
                     p.font.color.rgb = red_accent
                 else:
                     p.font.color.rgb = green_accent
-            else:  # Constraints & Validation
+            else:
                 p.font.color.rgb = text_dark
 
 def draw_input_wireframe(slide, left, top, width, height, form_title, fields, button_text, badge_text, navy_color, blue_accent, border_color):
-    """Draws a visual UI wireframe representing a web form with input boxes, labels, and actions."""
-    # Outer Container Card
     container = create_card(slide, left, top, width, height, RGBColor(255, 255, 255), border_color, Pt(1.5))
     
-    # Header bar
     draw_window_bar(slide, left, top, width, form_title, navy_color)
 
-    # Role Badge
     badge_w = Inches(2.2)
     badge = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left + width - badge_w - Inches(0.2), top + Inches(0.44), badge_w, Inches(0.25))
     badge.fill.solid()
@@ -149,7 +132,6 @@ def draw_input_wireframe(slide, left, top, width, height, form_title, fields, bu
     p_b.font.color.rgb = RGBColor(67, 56, 202)
     p_b.alignment = PP_ALIGN.CENTER
 
-    # Render Form Fields
     curr_y = top + Inches(0.72)
     avail_h = height - Inches(1.4)
     num_fields = len(fields)
@@ -158,7 +140,6 @@ def draw_input_wireframe(slide, left, top, width, height, form_title, fields, bu
     for f_idx, field in enumerate(fields):
         flabel, fval, ftype = field[0], field[1], field[2] if len(field) > 2 else "text"
         
-        # Label
         lbl_box = slide.shapes.add_textbox(left + Inches(0.2), curr_y, width - Inches(0.4), Inches(0.22))
         lbl_tf = lbl_box.text_frame
         lbl_tf.margin_left = lbl_tf.margin_top = lbl_tf.margin_right = lbl_tf.margin_bottom = 0
@@ -168,7 +149,6 @@ def draw_input_wireframe(slide, left, top, width, height, form_title, fields, bu
         lbl_p.font.bold = True
         lbl_p.font.color.rgb = RGBColor(71, 85, 105)
 
-        # Input Box
         box_h = Inches(0.30)
         box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left + Inches(0.2), curr_y + Inches(0.20), width - Inches(0.4), box_h)
         box.fill.solid()
@@ -186,7 +166,6 @@ def draw_input_wireframe(slide, left, top, width, height, form_title, fields, bu
         if ftype == "placeholder":
             val_p.font.italic = True
 
-        # Dropdown arrow indicator if select
         if ftype == "select":
             arrow = slide.shapes.add_textbox(left + width - Inches(0.55), curr_y + Inches(0.22), Inches(0.3), Inches(0.25))
             ap = arrow.text_frame.paragraphs[0]
@@ -196,7 +175,6 @@ def draw_input_wireframe(slide, left, top, width, height, form_title, fields, bu
 
         curr_y += step_y
 
-    # Action Button
     btn_w = width - Inches(0.4)
     btn = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left + Inches(0.2), top + height - Inches(0.48), btn_w, Inches(0.34))
     btn.fill.solid()
@@ -214,27 +192,26 @@ def build_full_deck():
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 
-    # Master Color Theme
-    BG_DARK = RGBColor(15, 23, 42)          # Slate 900
-    NAVY_PRIMARY = RGBColor(26, 54, 93)     # #1A365D - Deep Navy
-    BLUE_ACCENT = RGBColor(49, 130, 206)    # #3182CE - Tech Blue
-    BLUE_LIGHT = RGBColor(235, 248, 255)    # #EBF8FF - Light Card Tint
-    CARD_BG = RGBColor(255, 255, 255)       # White
-    ROW_ALT = RGBColor(248, 250, 252)       # Slate 50
-    TEXT_LIGHT = RGBColor(248, 250, 252)    # White
-    TEXT_MUTED = RGBColor(100, 116, 139)    # Slate 500
-    TEXT_DARK = RGBColor(30, 41, 59)        # Slate 800
-    BORDER_LIGHT = RGBColor(203, 213, 225)  # Slate 300
-    BORDER_DARK = RGBColor(71, 85, 105)     # Slate 600
+    BG_DARK = RGBColor(15, 23, 42)
+    NAVY_PRIMARY = RGBColor(26, 54, 93)
+    BLUE_ACCENT = RGBColor(49, 130, 206)
+    BLUE_LIGHT = RGBColor(235, 248, 255)
+    CARD_BG = RGBColor(255, 255, 255)
+    ROW_ALT = RGBColor(248, 250, 252)
+    TEXT_LIGHT = RGBColor(248, 250, 252)
+    TEXT_MUTED = RGBColor(100, 116, 139)
+    TEXT_DARK = RGBColor(30, 41, 59)
+    BORDER_LIGHT = RGBColor(203, 213, 225)
+    BORDER_DARK = RGBColor(71, 85, 105)
 
-    PK_COLOR = RGBColor(180, 83, 9)         # Amber 700
-    FK_COLOR = RGBColor(29, 78, 216)        # Blue 700
-    GREEN_ACCENT = RGBColor(22, 163, 74)    # Green 600
-    GREEN_LIGHT = RGBColor(240, 253, 244)   # Green 50
-    RED_ACCENT = RGBColor(220, 38, 38)      # Red 600
-    RED_LIGHT = RGBColor(254, 242, 242)     # Red 50
-    AMBER_ACCENT = RGBColor(217, 119, 6)    # Amber 600
-    PURPLE_ACCENT = RGBColor(126, 34, 206)  # Purple 700
+    PK_COLOR = RGBColor(180, 83, 9)
+    FK_COLOR = RGBColor(29, 78, 216)
+    GREEN_ACCENT = RGBColor(22, 163, 74)
+    GREEN_LIGHT = RGBColor(240, 253, 244)
+    RED_ACCENT = RGBColor(220, 38, 38)
+    RED_LIGHT = RGBColor(254, 242, 242)
+    AMBER_ACCENT = RGBColor(217, 119, 6)
+    PURPLE_ACCENT = RGBColor(126, 34, 206)
 
     blank_layout = prs.slide_layouts[6]
 
@@ -244,7 +221,6 @@ def build_full_deck():
         banner.fill.fore_color.rgb = NAVY_PRIMARY
         banner.line.fill.background()
 
-        # Category tag
         tx_cat = slide.shapes.add_textbox(Inches(0.8), Inches(0.10), Inches(11.733), Inches(0.26))
         tf_c = tx_cat.text_frame
         tf_c.margin_left = tf_c.margin_top = tf_c.margin_right = tf_c.margin_bottom = 0
@@ -255,7 +231,6 @@ def build_full_deck():
         p_c.font.color.rgb = BLUE_ACCENT
         p_c.font.name = 'Segoe UI'
 
-        # Main Title
         tx_t = slide.shapes.add_textbox(Inches(0.8), Inches(0.38), Inches(11.733), Inches(0.60))
         tf_t = tx_t.text_frame
         tf_t.margin_left = tf_t.margin_top = tf_t.margin_right = tf_t.margin_bottom = 0
@@ -266,7 +241,6 @@ def build_full_deck():
         p_t.font.color.rgb = TEXT_LIGHT
         p_t.font.name = 'Segoe UI'
 
-        # Footer
         tx_foot = slide.shapes.add_textbox(Inches(0.8), Inches(7.14), Inches(11.733), Inches(0.28))
         p_f = tx_foot.text_frame.paragraphs[0]
         p_f.text = "Smart College Analytics System (SCAS) | Input & Output Design Specification | Master of Computer Applications (MCA)"
@@ -274,20 +248,15 @@ def build_full_deck():
         p_f.font.color.rgb = TEXT_MUTED
         p_f.font.name = 'Segoe UI'
 
-    # Headers for specification tables
     HEADERS_SPEC = ["Field / Element", "UI Control", "Data Type", "Req?", "Validation Rules & Logic"]
     COL_W_SPEC = [Inches(1.5), Inches(1.2), Inches(1.0), Inches(0.6), Inches(2.2)]
 
-    # =========================================================================
-    # SLIDE 1: Title Slide
-    # =========================================================================
     s1 = prs.slides.add_slide(blank_layout)
     bg1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(7.5))
     bg1.fill.solid()
     bg1.fill.fore_color.rgb = BG_DARK
     bg1.line.fill.background()
 
-    # Pill badge
     pill = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(1.0), Inches(1.1), Inches(4.8), Inches(0.42))
     pill.fill.solid()
     pill.fill.fore_color.rgb = NAVY_PRIMARY
@@ -298,7 +267,6 @@ def build_full_deck():
     p_pill.font.bold = True
     p_pill.font.color.rgb = BLUE_ACCENT
 
-    # Main Title
     tx1 = s1.shapes.add_textbox(Inches(1.0), Inches(1.8), Inches(11.333), Inches(1.5))
     tf1 = tx1.text_frame
     p1 = tf1.paragraphs[0]
@@ -313,7 +281,6 @@ def build_full_deck():
     p1_sub.font.color.rgb = BLUE_ACCENT
     p1_sub.space_before = Pt(6)
 
-    # 4 Feature Badges
     badges = [
         ("🔐 12 Input Forms & Ingestion", "Form Controls, Validations, Bulk CSV Engine, RBAC Security"),
         ("📊 10 Output Displays & Reports", "Executive Dashboards, AI Dropout Risk, Official Transcripts, Receipts"),
@@ -337,20 +304,15 @@ def build_full_deck():
         pd.font.color.rgb = RGBColor(148, 163, 184)
         pd.space_before = Pt(4)
 
-    # Author metadata
     tx_meta = s1.shapes.add_textbox(Inches(1.0), Inches(6.8), Inches(11.333), Inches(0.4))
     pm = tx_meta.text_frame.paragraphs[0]
     pm.text = "Master of Computer Applications (MCA) | Department of Computer Science & Applications | Academic Year 2024-2026"
     pm.font.size = Pt(10)
     pm.font.color.rgb = RGBColor(148, 163, 184)
 
-    # =========================================================================
-    # SLIDE 2: System Design Methodology & Principles
-    # =========================================================================
     s2 = prs.slides.add_slide(blank_layout)
     add_header(s2, "System Design Philosophy: Input vs. Output Architecture", "DESIGN METHODOLOGY & CORE PRINCIPLES")
 
-    # Left Column: Input Design Framework
     c_in = create_card(s2, Inches(0.8), Inches(1.3), Inches(5.6), Inches(4.3), CARD_BG, BORDER_LIGHT)
     tf_in = c_in.text_frame
     tf_in.margin_left = tf_in.margin_right = tf_in.margin_top = Inches(0.2)
@@ -373,7 +335,6 @@ def build_full_deck():
         add_run(pi, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(9.0))
         add_run(pi, b, color=TEXT_DARK, size=Pt(8.8))
 
-    # Right Column: Output Design Framework
     c_out = create_card(s2, Inches(6.9), Inches(1.3), Inches(5.6), Inches(4.3), CARD_BG, BORDER_LIGHT)
     tf_out = c_out.text_frame
     tf_out.margin_left = tf_out.margin_right = tf_out.margin_top = Inches(0.2)
@@ -396,7 +357,6 @@ def build_full_deck():
         add_run(po, "• " + h, bold=True, color=BLUE_ACCENT, size=Pt(9.0))
         add_run(po, b, color=TEXT_DARK, size=Pt(8.8))
 
-    # Bottom Callout: End-to-End Flow
     flow_card = create_card(s2, Inches(0.8), Inches(5.8), Inches(11.7), Inches(1.15), BLUE_LIGHT, BLUE_ACCENT)
     tf_f = flow_card.text_frame
     tf_f.margin_left = tf_f.margin_right = tf_f.margin_top = Inches(0.14)
@@ -420,13 +380,9 @@ def build_full_deck():
         if idx < len(flow_steps) - 1:
             add_run(pf_flow, "  ➔  ", bold=True, color=BLUE_ACCENT, size=Pt(9.5))
 
-    # =========================================================================
-    # SLIDE 3: Input Architecture & UI Control Framework
-    # =========================================================================
     s3 = prs.slides.add_slide(blank_layout)
     add_header(s3, "Standardized Input Architecture & UI Control Matrix", "INPUT CONTROL CATALOG & VALIDATION TIERS")
 
-    # Table of standard controls
     ctrl_headers = ["Control Type", "HTML / Component Element", "Target Database Binding", "Client Validation Tier", "Server Validation & Security"]
     ctrl_widths = [Inches(1.8), Inches(2.2), Inches(2.2), Inches(2.6), Inches(2.9)]
     ctrl_data = [
@@ -443,7 +399,6 @@ def build_full_deck():
     t_ctrl = s3.shapes.add_table(len(ctrl_data) + 1, 5, Inches(0.8), Inches(1.3), Inches(11.7), Inches(4.3)).table
     style_spec_table(t_ctrl, ctrl_widths, ctrl_headers, ctrl_data, NAVY_PRIMARY, TEXT_LIGHT, ROW_ALT, CARD_BG, NAVY_PRIMARY, FK_COLOR, RED_ACCENT, GREEN_ACCENT, TEXT_DARK)
 
-    # Callout at bottom
     c_note = create_card(s3, Inches(0.8), Inches(5.8), Inches(11.7), Inches(1.15), BLUE_LIGHT, BLUE_ACCENT)
     tf_cn = c_note.text_frame
     tf_cn.margin_left = tf_cn.margin_right = tf_cn.margin_top = Inches(0.14)
@@ -462,13 +417,9 @@ def build_full_deck():
     add_run(pcn_sub, "• Tier 3 (Database): ", bold=True, color=GREEN_ACCENT, size=Pt(9.0))
     add_run(pcn_sub, "Strict MySQL relational schema, Foreign Key cascade rules, and unique index constraints prevent corrupt state.", color=TEXT_DARK, size=Pt(8.8))
 
-    # =========================================================================
-    # SLIDE 4: Input Design 1 — Authentication & Login Interface
-    # =========================================================================
     s4 = prs.slides.add_slide(blank_layout)
     add_header(s4, "Input Design 1: System Authentication & Portal Login", "AUTHENTICATION & ACCESS CONTROL (AUTH)")
 
-    # Left: Specs Table & Security Callout
     t_s4 = s4.shapes.add_table(5, 5, Inches(0.8), Inches(1.3), Inches(6.5), Inches(2.6)).table
     s4_data = [
         ("username / email", "Text Input", "VARCHAR(120)", "YES", "Accepts either unique username or email"),
@@ -478,7 +429,6 @@ def build_full_deck():
     ]
     style_spec_table(t_s4, [Inches(1.5), Inches(1.1), Inches(1.0), Inches(0.5), Inches(2.4)], HEADERS_SPEC, s4_data, NAVY_PRIMARY, TEXT_LIGHT, ROW_ALT, CARD_BG, NAVY_PRIMARY, FK_COLOR, RED_ACCENT, GREEN_ACCENT, TEXT_DARK)
 
-    # Security Box
     c_sec4 = create_card(s4, Inches(0.8), Inches(4.1), Inches(6.5), Inches(2.8), BLUE_LIGHT, BLUE_ACCENT)
     tf_s4 = c_sec4.text_frame
     tf_s4.margin_left = tf_s4.margin_right = tf_s4.margin_top = Inches(0.16)
@@ -499,7 +449,6 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Wireframe Mockup
     s4_fields = [
         ("Username or Institutional Email", "admin@college.edu", "text"),
         ("Password", "••••••••••••", "text"),
@@ -507,9 +456,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s4, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "SCAS - Secure Institutional Login", s4_fields, "Sign In to Portal", "ROLE: ALL USERS", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 5: Input Design 2 — Password Recovery & Reset
-    # =========================================================================
     s5 = prs.slides.add_slide(blank_layout)
     add_header(s5, "Input Design 2: Self-Service Password Recovery & Reset", "CREDENTIAL LIFECYCLE (AUTH)")
 
@@ -550,9 +496,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s5, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Self-Service Password Reset", s5_fields, "Reset & Save Password", "ROLE: ALL USERS", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 6: Input Design 3 — In-App User Credential Update
-    # =========================================================================
     s6 = prs.slides.add_slide(blank_layout)
     add_header(s6, "Input Design 3: In-App User Profile & Credential Update", "USER ACCOUNT SECURITY (SHARED)")
 
@@ -591,9 +534,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s6, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "In-App Password Management", s6_fields, "Update Password", "ROLE: AUTHENTICATED", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 7: Input Design 4 — Administrator User Creation
-    # =========================================================================
     s7 = prs.slides.add_slide(blank_layout)
     add_header(s7, "Input Design 4: Admin Account Creation & Credential Dispatch", "USER LIFECYCLE MANAGEMENT (ADMIN)")
 
@@ -636,9 +576,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s7, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Create New User Account", s7_fields, "Provision Account", "ROLE: ADMINISTRATOR", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 8: Input Design 5 — Bulk CSV Ingestion Engine
-    # =========================================================================
     s8 = prs.slides.add_slide(blank_layout)
     add_header(s8, "Input Design 5: Bulk CSV Data Ingestion Engine", "BATCH IMPORT & DATA PIPELINE (ADMIN)")
 
@@ -679,9 +616,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s8, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Bulk CSV Upload Portal", s8_fields, "Upload & Import Roster", "ROLE: ADMINISTRATOR", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 9: Input Design 6 — Academic Program, Batch & Subject Setup
-    # =========================================================================
     s9 = prs.slides.add_slide(blank_layout)
     add_header(s9, "Input Design 6: Academic Program, Batch & Curriculum Setup", "ACADEMIC SETUP & CURRICULUM (ADMIN)")
 
@@ -723,9 +657,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s9, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Curriculum & Faculty Allocation", s9_fields, "Save Academic Structure", "ROLE: ADMINISTRATOR", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 10: Input Design 7 — Faculty Daily Attendance Register
-    # =========================================================================
     s10 = prs.slides.add_slide(blank_layout)
     add_header(s10, "Input Design 7: Faculty Daily Class Attendance Register", "ATTENDANCE REGISTER ENGINE (FACULTY)")
 
@@ -767,9 +698,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s10, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Daily Class Attendance Register", s10_fields, "Submit Attendance Sheet", "ROLE: FACULTY", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 11: Input Design 8 — Continuous Internal Evaluation (CIE) Marks
-    # =========================================================================
     s11 = prs.slides.add_slide(blank_layout)
     add_header(s11, "Input Design 8: Continuous Internal Evaluation (CIE) Marks", "EXAMINATION & EVALUATION (FACULTY)")
 
@@ -811,9 +739,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s11, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Marks & CIE Evaluation Entry", s11_fields, "Save & Lock Marks", "ROLE: FACULTY", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 12: Input Design 9 — Lecture Timetable & Room Allocation
-    # =========================================================================
     s12 = prs.slides.add_slide(blank_layout)
     add_header(s12, "Input Design 9: Weekly Lecture Timetable & Room Allocation", "SCHEDULING & RESOURCE ALLOCATION (FACULTY/ADMIN)")
 
@@ -855,9 +780,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s12, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Class Timetable Slot Setup", s12_fields, "Add Schedule Slot", "ROLE: FACULTY / ADMIN", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 13: Input Design 10 — Student Fee Payment Gateway
-    # =========================================================================
     s13 = prs.slides.add_slide(blank_layout)
     add_header(s13, "Input Design 10: Student Online Fee Payment Gateway", "FINANCIAL TRANSACTION GATEWAY (STUDENT)")
 
@@ -899,9 +821,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s13, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Secure Fee Payment Gateway", s13_fields, "Pay ₹65,000 & Get Receipt", "ROLE: STUDENT", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 14: Input Design 11 — Institutional Leave Application
-    # =========================================================================
     s14 = prs.slides.add_slide(blank_layout)
     add_header(s14, "Input Design 11: Institutional Leave Application Submission", "LEAVE APPLICATION WORKFLOW (STUDENT / FACULTY)")
 
@@ -943,9 +862,6 @@ def build_full_deck():
     ]
     draw_input_wireframe(s14, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Leave Application Portal", s14_fields, "Submit for Approval", "ROLE: ALL APPLICANTS", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 15: Input Design 12 — Continuous Diagnostic Unit Assessment
-    # =========================================================================
     s15 = prs.slides.add_slide(blank_layout)
     add_header(s15, "Input Design 12: Continuous Diagnostic Unit Assessment Engine", "DIAGNOSTIC TEST ENGINE (STUDENT)")
 
@@ -987,13 +903,9 @@ def build_full_deck():
     ]
     draw_input_wireframe(s15, Inches(7.6), Inches(1.3), Inches(4.9), Inches(5.6), "Online Unit Diagnostic Exam", s15_fields, "Submit Diagnostic Test", "ROLE: STUDENT", NAVY_PRIMARY, BLUE_ACCENT, BORDER_LIGHT)
 
-    # =========================================================================
-    # SLIDE 16: Output Architecture & Reporting Framework
-    # =========================================================================
     s16 = prs.slides.add_slide(blank_layout)
     add_header(s16, "Standardized Output Architecture & Reporting Taxonomy", "OUTPUT TAXONOMY & DELIVERY CHANNELS")
 
-    # 4 Output Tier Cards
     tiers = [
         ("📊 1. Real-Time Interactive Dashboards", 
          "• Role-specific views for Admin, Faculty, and Students.\n• High-impact KPI tiles, dynamic donut enrollment charts, and live activity streams.\n• Instant reactivity on attendance or marks updates.",
@@ -1026,13 +938,9 @@ def build_full_deck():
             pl.font.size = Pt(8.8)
             pl.font.color.rgb = TEXT_DARK
 
-    # =========================================================================
-    # SLIDE 17: Output Design 1 — Executive Administrator Analytics Dashboard
-    # =========================================================================
     s17 = prs.slides.add_slide(blank_layout)
     add_header(s17, "Output Design 1: Executive Administrator Analytics Dashboard", "EXECUTIVE KPI MONITORING (ADMIN)")
 
-    # Left: Output Specs
     t_s17 = s17.shapes.add_table(6, 4, Inches(0.8), Inches(1.3), Inches(6.0), Inches(2.6)).table
     s17_headers = ["Output Component", "Metric / Display Type", "Source DB Tables", "Business Utility"]
     s17_data = [
@@ -1064,11 +972,9 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Dashboard Mockup Card
     d_card = create_card(s17, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_LIGHT, Pt(1.5))
     draw_window_bar(s17, Inches(7.1), Inches(1.3), Inches(5.4), "Admin Analytics Portal – Executive View", NAVY_PRIMARY)
 
-    # 4 Stat Cards
     kpis = [
         ("TOTAL STUDENTS", "60 Enrolled", GREEN_ACCENT),
         ("FACULTY MEMBERS", "12 Active", BLUE_ACCENT),
@@ -1092,7 +998,6 @@ def build_full_deck():
         kp_v.font.bold = True
         kp_v.font.color.rgb = col
 
-    # Chart Mockup Box
     ch_box = create_card(s17, Inches(7.3), Inches(3.7), Inches(5.0), Inches(1.4), BLUE_LIGHT, BLUE_ACCENT)
     ctf = ch_box.text_frame
     ctf.margin_left = ctf.margin_top = Inches(0.1)
@@ -1107,7 +1012,6 @@ def build_full_deck():
     cp2.font.size = Pt(8.0)
     cp2.font.color.rgb = TEXT_DARK
 
-    # Recent Activity Feed
     act_box = create_card(s17, Inches(7.3), Inches(5.2), Inches(5.0), Inches(1.5), ROW_ALT, BORDER_LIGHT)
     atf = act_box.text_frame
     atf.margin_left = atf.margin_top = Inches(0.1)
@@ -1129,13 +1033,9 @@ def build_full_deck():
         p.font.size = Pt(7.5)
         p.font.color.rgb = TEXT_MUTED
 
-    # =========================================================================
-    # SLIDE 18: Output Design 2 — Faculty Academic Dashboard & AI Risk Alerts
-    # =========================================================================
     s18 = prs.slides.add_slide(blank_layout)
     add_header(s18, "Output Design 2: Faculty Dashboard & AI Student Dropout Risk Alerts", "PREDICTIVE ACADEMIC ANALYTICS (FACULTY)")
 
-    # Left: Risk Model Specification
     t_s18 = s18.shapes.add_table(4, 4, Inches(0.8), Inches(1.3), Inches(6.0), Inches(2.2)).table
     s18_headers = ["Risk Tier", "Score Range", "Visual Badge", "Required Intervention Strategy"]
     s18_data = [
@@ -1145,7 +1045,6 @@ def build_full_deck():
     ]
     style_spec_table(t_s18, [Inches(1.5), Inches(1.0), Inches(1.2), Inches(2.3)], s18_headers, s18_data, NAVY_PRIMARY, TEXT_LIGHT, ROW_ALT, CARD_BG, NAVY_PRIMARY, FK_COLOR, RED_ACCENT, GREEN_ACCENT, TEXT_DARK)
 
-    # Heuristic Formula Box
     c_s18 = create_card(s18, Inches(0.8), Inches(3.7), Inches(6.0), Inches(3.2), BLUE_LIGHT, BLUE_ACCENT)
     tf_s18 = c_s18.text_frame
     tf_s18.margin_left = tf_s18.margin_right = tf_s18.margin_top = Inches(0.16)
@@ -1170,11 +1069,9 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Wireframe Mockup of Risk Alert Cards
     f_card = create_card(s18, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_LIGHT, Pt(1.5))
     draw_window_bar(s18, Inches(7.1), Inches(1.3), Inches(5.4), "Faculty Portal – AI Academic Risk Monitor", NAVY_PRIMARY)
 
-    # Assigned Subjects Bar
     sub_bar = create_card(s18, Inches(7.3), Inches(1.8), Inches(5.0), Inches(0.5), ROW_ALT, BLUE_ACCENT)
     sbtf = sub_bar.text_frame
     sbtf.margin_left = sbtf.margin_top = Inches(0.08)
@@ -1184,7 +1081,6 @@ def build_full_deck():
     sp.font.bold = True
     sp.font.color.rgb = NAVY_PRIMARY
 
-    # Risk Warning Alert Cards
     alert1 = create_card(s18, Inches(7.3), Inches(2.4), Inches(5.0), Inches(1.4), RED_LIGHT, RED_ACCENT, Pt(1.2))
     atf1 = alert1.text_frame
     atf1.margin_left = atf1.margin_top = Inches(0.1)
@@ -1213,7 +1109,6 @@ def build_full_deck():
     ap2_sub.font.size = Pt(7.8)
     ap2_sub.font.color.rgb = TEXT_DARK
 
-    # Quick Action Buttons
     act_btn = create_card(s18, Inches(7.3), Inches(5.4), Inches(5.0), Inches(0.4), BLUE_ACCENT)
     abtf = act_btn.text_frame
     abp = abtf.paragraphs[0]
@@ -1223,9 +1118,6 @@ def build_full_deck():
     abp.font.color.rgb = RGBColor(255, 255, 255)
     abp.alignment = PP_ALIGN.CENTER
 
-    # =========================================================================
-    # SLIDE 19: Output Design 3 — Student Academic Portal Dashboard
-    # =========================================================================
     s19 = prs.slides.add_slide(blank_layout)
     add_header(s19, "Output Design 3: Student Academic Portal Dashboard", "STUDENT ACADEMIC EXPERIENCE (STUDENT)")
 
@@ -1259,11 +1151,9 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Student Dashboard Wireframe
     std_card = create_card(s19, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_LIGHT, Pt(1.5))
     draw_window_bar(s19, Inches(7.1), Inches(1.3), Inches(5.4), "Student Academic Portal – Dashboard", NAVY_PRIMARY)
 
-    # Student Welcome Banner
     wb = create_card(s19, Inches(7.3), Inches(1.8), Inches(5.0), Inches(0.65), BLUE_LIGHT, BLUE_ACCENT)
     wbtf = wb.text_frame
     wbtf.margin_left = wbtf.margin_top = Inches(0.08)
@@ -1277,7 +1167,6 @@ def build_full_deck():
     wp_sub.font.size = Pt(7.5)
     wp_sub.font.color.rgb = TEXT_MUTED
 
-    # Attendance & CGPA Dual Cards
     att_card = create_card(s19, Inches(7.3), Inches(2.6), Inches(2.4), Inches(1.4), GREEN_LIGHT, GREEN_ACCENT)
     atf = att_card.text_frame
     atf.margin_left = atf.margin_top = Inches(0.1)
@@ -1314,7 +1203,6 @@ def build_full_deck():
     gtp_s.font.size = Pt(7.0)
     gtp_s.font.color.rgb = TEXT_DARK
 
-    # Today's Lectures Card
     lec_card = create_card(s19, Inches(7.3), Inches(4.2), Inches(5.0), Inches(1.6), ROW_ALT, BORDER_LIGHT)
     ltf = lec_card.text_frame
     ltf.margin_left = ltf.margin_top = Inches(0.1)
@@ -1336,13 +1224,9 @@ def build_full_deck():
         p.font.size = Pt(7.8)
         p.font.color.rgb = TEXT_DARK
 
-    # =========================================================================
-    # SLIDE 20: Output Design 4 — Semester Grade Sheet & Official Transcript
-    # =========================================================================
     s20 = prs.slides.add_slide(blank_layout)
     add_header(s20, "Output Design 4: Semester Grade Sheet & Official Academic Transcript", "EXAMINATION & TRANSCRIPT ENGINE (EXAM)")
 
-    # Left: Grading Formula Specifications
     t_s20 = s20.shapes.add_table(6, 4, Inches(0.8), Inches(1.3), Inches(6.0), Inches(2.6)).table
     s20_headers = ["Marks Range (%)", "Letter Grade", "Grade Points", "Academic Classification"]
     s20_data = [
@@ -1354,7 +1238,6 @@ def build_full_deck():
     ]
     style_spec_table(t_s20, [Inches(1.5), Inches(1.1), Inches(1.2), Inches(2.2)], s20_headers, s20_data, NAVY_PRIMARY, TEXT_LIGHT, ROW_ALT, CARD_BG, NAVY_PRIMARY, FK_COLOR, RED_ACCENT, GREEN_ACCENT, TEXT_DARK)
 
-    # GPA Calculation Formula Box
     c_s20 = create_card(s20, Inches(0.8), Inches(4.1), Inches(6.0), Inches(2.8), BLUE_LIGHT, BLUE_ACCENT)
     tf_s20 = c_s20.text_frame
     tf_s20.margin_left = tf_s20.margin_right = tf_s20.margin_top = Inches(0.16)
@@ -1379,10 +1262,8 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Formal Academic Transcript Mockup
     trans_card = create_card(s20, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_DARK, Pt(2.0))
     
-    # Institution Banner inside Transcript
     tx_th = trans_card.text_frame
     tx_th.margin_left = tx_th.margin_right = tx_th.margin_top = Inches(0.14)
     tp1 = tx_th.paragraphs[0]
@@ -1399,7 +1280,6 @@ def build_full_deck():
     tp2.font.color.rgb = BLUE_ACCENT
     tp2.alignment = PP_ALIGN.CENTER
 
-    # Student metadata inside Transcript
     t_sm = s20.shapes.add_table(2, 4, Inches(7.3), Inches(2.2), Inches(5.0), Inches(0.6)).table
     t_sm.columns[0].width = Inches(1.2)
     t_sm.columns[1].width = Inches(1.3)
@@ -1419,7 +1299,6 @@ def build_full_deck():
             cp.font.bold = is_b
             cp.font.color.rgb = NAVY_PRIMARY if is_b else TEXT_DARK
 
-    # Transcript Subject Table
     t_res = s20.shapes.add_table(3, 5, Inches(7.3), Inches(3.0), Inches(5.0), Inches(1.2)).table
     for i, w in enumerate([Inches(1.0), Inches(1.8), Inches(0.6), Inches(0.8), Inches(0.8)]):
         t_res.columns[i].width = w
@@ -1447,7 +1326,6 @@ def build_full_deck():
             p.font.size = Pt(7.5)
             p.font.color.rgb = TEXT_DARK
 
-    # SGPA Summary Card
     sgpa_card = create_card(s20, Inches(7.3), Inches(4.4), Inches(5.0), Inches(0.9), BLUE_LIGHT, BLUE_ACCENT)
     stf = sgpa_card.text_frame
     stf.margin_left = stf.margin_top = Inches(0.08)
@@ -1461,7 +1339,6 @@ def build_full_deck():
     sp_sub.font.size = Pt(7.5)
     sp_sub.font.color.rgb = GREEN_ACCENT
 
-    # Signature Seal
     sig_tx = s20.shapes.add_textbox(Inches(7.3), Inches(5.5), Inches(5.0), Inches(1.1))
     stf2 = sig_tx.text_frame
     stf2.margin_left = stf2.margin_top = 0
@@ -1470,9 +1347,6 @@ def build_full_deck():
     stp.font.size = Pt(7.0)
     stp.font.color.rgb = TEXT_MUTED
 
-    # =========================================================================
-    # SLIDE 21: Output Design 5 — Institutional Fee Payment Receipt Voucher
-    # =========================================================================
     s21 = prs.slides.add_slide(blank_layout)
     add_header(s21, "Output Design 5: Institutional Fee Payment Receipt Voucher", "FINANCIAL LEDGER & RECEIPTS (FINANCE)")
 
@@ -1506,7 +1380,6 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Printable Receipt Mockup Card
     rec_card = create_card(s21, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_DARK, Pt(2.0))
     rtf = rec_card.text_frame
     rtf.margin_left = rtf.margin_right = rtf.margin_top = Inches(0.14)
@@ -1523,7 +1396,6 @@ def build_full_deck():
     rp2.font.color.rgb = GREEN_ACCENT
     rp2.alignment = PP_ALIGN.CENTER
 
-    # Receipt Metadata Table
     t_rm = s21.shapes.add_table(3, 2, Inches(7.3), Inches(2.2), Inches(5.0), Inches(1.0)).table
     t_rm.columns[0].width = Inches(2.0)
     t_rm.columns[1].width = Inches(3.0)
@@ -1541,7 +1413,6 @@ def build_full_deck():
             p.font.size = Pt(7.5)
             p.font.color.rgb = TEXT_DARK
 
-    # Itemized Breakdown Table
     t_fee = s21.shapes.add_table(4, 2, Inches(7.3), Inches(3.4), Inches(5.0), Inches(1.3)).table
     t_fee.columns[0].width = Inches(3.5)
     t_fee.columns[1].width = Inches(1.5)
@@ -1561,7 +1432,6 @@ def build_full_deck():
         cell2.text_frame.paragraphs[0].font.size = Pt(7.5)
         cell2.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
 
-    # Grand Total Banner
     tot_card = create_card(s21, Inches(7.3), Inches(4.9), Inches(5.0), Inches(0.55), GREEN_LIGHT, GREEN_ACCENT)
     tot_tf = tot_card.text_frame
     tot_p = tot_tf.paragraphs[0]
@@ -1571,7 +1441,6 @@ def build_full_deck():
     tot_p.font.color.rgb = GREEN_ACCENT
     tot_p.alignment = PP_ALIGN.CENTER
 
-    # Verification Seal
     v_tx = s21.shapes.add_textbox(Inches(7.3), Inches(5.6), Inches(5.0), Inches(1.0))
     v_tf = v_tx.text_frame
     vp = v_tf.paragraphs[0]
@@ -1579,9 +1448,6 @@ def build_full_deck():
     vp.font.size = Pt(7.0)
     vp.font.color.rgb = TEXT_MUTED
 
-    # =========================================================================
-    # SLIDE 22: Output Design 6 — Class Attendance Register & Defaulters Sheet
-    # =========================================================================
     s22 = prs.slides.add_slide(blank_layout)
     add_header(s22, "Output Design 6: Class Attendance Register & Defaulter Compliance Sheet", "ATTENDANCE REPORTING & COMPLIANCE (FACULTY/ADMIN)")
 
@@ -1615,11 +1481,9 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Attendance Register Mockup Card
     att_mock = create_card(s22, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_LIGHT, Pt(1.5))
     draw_window_bar(s22, Inches(7.1), Inches(1.3), Inches(5.4), "Attendance Compliance & Defaulter Register", NAVY_PRIMARY)
 
-    # Filter Bar Preview
     f_bar = create_card(s22, Inches(7.3), Inches(1.8), Inches(5.0), Inches(0.45), ROW_ALT, BLUE_ACCENT)
     fbtf = f_bar.text_frame
     fbtf.margin_left = fbtf.margin_top = Inches(0.08)
@@ -1629,7 +1493,6 @@ def build_full_deck():
     fbp.font.bold = True
     fbp.font.color.rgb = NAVY_PRIMARY
 
-    # Register Matrix Table
     t_am = s22.shapes.add_table(4, 6, Inches(7.3), Inches(2.4), Inches(5.0), Inches(2.2)).table
     for i, w in enumerate([Inches(0.9), Inches(1.3), Inches(0.6), Inches(0.6), Inches(0.7), Inches(0.9)]):
         t_am.columns[i].width = w
@@ -1665,7 +1528,6 @@ def build_full_deck():
             else:
                 p.font.color.rgb = TEXT_DARK
 
-    # Summary Card
     sum_card = create_card(s22, Inches(7.3), Inches(4.8), Inches(5.0), Inches(0.9), BLUE_LIGHT, BLUE_ACCENT)
     stf = sum_card.text_frame
     stf.margin_left = stf.margin_top = Inches(0.08)
@@ -1679,9 +1541,6 @@ def build_full_deck():
     stp_sub.font.size = Pt(7.5)
     stp_sub.font.color.rgb = TEXT_DARK
 
-    # =========================================================================
-    # SLIDE 23: Output Design 7 — CIE Mark Sheet & Assessment Breakdown
-    # =========================================================================
     s23 = prs.slides.add_slide(blank_layout)
     add_header(s23, "Output Design 7: Continuous Internal Evaluation (CIE) Mark Sheet", "INTERNAL ASSESSMENT & EXAMINATION (FACULTY)")
 
@@ -1715,11 +1574,9 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Mark Sheet Table Mockup
     m_mock = create_card(s23, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_LIGHT, Pt(1.5))
     draw_window_bar(s23, Inches(7.1), Inches(1.3), Inches(5.4), "Faculty Mark Register & CIE Ledger", NAVY_PRIMARY)
 
-    # Subject header
     sh = create_card(s23, Inches(7.3), Inches(1.8), Inches(5.0), Inches(0.45), ROW_ALT, BLUE_ACCENT)
     shtf = sh.text_frame
     shtf.margin_left = shtf.margin_top = Inches(0.08)
@@ -1729,7 +1586,6 @@ def build_full_deck():
     shp.font.bold = True
     shp.font.color.rgb = NAVY_PRIMARY
 
-    # Mark Ledger Table
     t_ml = s23.shapes.add_table(4, 6, Inches(7.3), Inches(2.4), Inches(5.0), Inches(2.2)).table
     for i, w in enumerate([Inches(0.9), Inches(1.2), Inches(0.7), Inches(0.7), Inches(0.7), Inches(0.8)]):
         t_ml.columns[i].width = w
@@ -1762,7 +1618,6 @@ def build_full_deck():
             else:
                 p.font.color.rgb = TEXT_DARK
 
-    # Class Performance Stats Box
     cp_card = create_card(s23, Inches(7.3), Inches(4.8), Inches(5.0), Inches(0.9), BLUE_LIGHT, BLUE_ACCENT)
     cptf = cp_card.text_frame
     cptf.margin_left = cptf.margin_top = Inches(0.08)
@@ -1776,9 +1631,6 @@ def build_full_deck():
     cpp_sub.font.size = Pt(7.5)
     cpp_sub.font.color.rgb = TEXT_DARK
 
-    # =========================================================================
-    # SLIDE 24: Output Design 8 — Automated Transactional Email Communications
-    # =========================================================================
     s24 = prs.slides.add_slide(blank_layout)
     add_header(s24, "Output Design 8: Automated Transactional Email Communications", "SMTP EMAIL ENGINE (NOTIFICATION)")
 
@@ -1811,11 +1663,9 @@ def build_full_deck():
         add_run(p, "• " + h, bold=True, color=NAVY_PRIMARY, size=Pt(8.8))
         add_run(p, b, color=TEXT_DARK, size=Pt(8.6))
 
-    # Right: Formal Email Wireframe Preview
     em_mock = create_card(s24, Inches(7.1), Inches(1.3), Inches(5.4), Inches(5.6), CARD_BG, BORDER_LIGHT, Pt(1.5))
     draw_window_bar(s24, Inches(7.1), Inches(1.3), Inches(5.4), "System Email Dispatch Preview", NAVY_PRIMARY)
 
-    # Email Envelope Header
     eh = create_card(s24, Inches(7.3), Inches(1.8), Inches(5.0), Inches(0.9), ROW_ALT, BORDER_LIGHT)
     ehtf = eh.text_frame
     ehtf.margin_left = ehtf.margin_top = Inches(0.08)
@@ -1834,7 +1684,6 @@ def build_full_deck():
     ep3.font.bold = True
     ep3.font.color.rgb = BLUE_ACCENT
 
-    # Email Body Box
     eb = create_card(s24, Inches(7.3), Inches(2.8), Inches(5.0), Inches(3.9), BLUE_LIGHT, BLUE_ACCENT)
     ebtf = eb.text_frame
     ebtf.margin_left = ebtf.margin_right = ebtf.margin_top = Inches(0.12)
@@ -1843,9 +1692,6 @@ def build_full_deck():
     ebp.font.size = Pt(7.8)
     ebp.font.color.rgb = TEXT_DARK
 
-    # =========================================================================
-    # SLIDE 25: Master Traceability & Database Cross-Reference Matrix
-    # =========================================================================
     s25 = prs.slides.add_slide(blank_layout)
     add_header(s25, "Master Traceability Matrix: Input Forms, Database & Outputs", "SYSTEM TRACEABILITY & INTEGRATION MATRIX")
 
@@ -1866,7 +1712,6 @@ def build_full_deck():
     ]
     style_spec_table(t_s25, s25_widths, s25_headers, s25_data, NAVY_PRIMARY, TEXT_LIGHT, ROW_ALT, CARD_BG, NAVY_PRIMARY, FK_COLOR, RED_ACCENT, GREEN_ACCENT, TEXT_DARK)
 
-    # Master Defense Summary Callout
     c_s25 = create_card(s25, Inches(0.8), Inches(5.8), Inches(11.7), Inches(1.15), BLUE_LIGHT, BLUE_ACCENT)
     tf_s25 = c_s25.text_frame
     tf_s25.margin_left = tf_s25.margin_right = tf_s25.margin_top = Inches(0.14)
@@ -1891,12 +1736,10 @@ if __name__ == '__main__':
     print("Building Smart College Analytics System (SCAS) Input & Output Design Presentation...")
     prs = build_full_deck()
     
-    # Save target in scas-final and root workspace
     output_path1 = os.path.join(os.path.dirname(__file__), "SCAS_Input_and_Output_Design.pptx")
     prs.save(output_path1)
     print(f"[SUCCESS] Presentation saved to: {output_path1}")
 
-    # Also save to root workspace directory
     output_path2 = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "SCAS_Input_and_Output_Design.pptx"))
     prs.save(output_path2)
     print(f"[SUCCESS] Presentation copied to root: {output_path2}")

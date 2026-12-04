@@ -17,9 +17,6 @@ def create_diagrams_presentation():
     TEXT_LIGHT = RGBColor(248, 250, 252)
     TEXT_MUTED = RGBColor(148, 163, 184)
 
-    # -------------------------------------------------------------
-    # SLIDE 1: Title Slide for Section 4 Diagrams
-    # -------------------------------------------------------------
     s1 = prs.slides.add_slide(blank_layout)
     bg = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(7.5))
     bg.fill.solid()
@@ -48,9 +45,6 @@ def create_diagrams_presentation():
     p3.font.color.rgb = TEXT_MUTED
     p3.font.name = 'Segoe UI'
 
-    # -------------------------------------------------------------
-    # DIAGRAM SLIDES (Full-Slide Visual Pictures)
-    # -------------------------------------------------------------
     diagram_files = [
         ("scas_timeline_chart.png", "4.1 Timeline Chart (Gantt Chart)"),
         ("scas_er_diagram.png", "4.3 Entity-Relationship (E-R) Diagram"),
@@ -66,7 +60,6 @@ def create_diagrams_presentation():
         img_path = os.path.join(os.getcwd(), filename)
         if os.path.exists(img_path):
             s = prs.slides.add_slide(blank_layout)
-            # Add full-screen picture shape
             s.shapes.add_picture(img_path, Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
             print(f"Added slide: {title}")
 

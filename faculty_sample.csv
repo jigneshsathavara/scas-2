@@ -1,3 +1,8 @@
 name,email,department,designation,subject_code,subject_name,course_code,password
-Dr. CD Patel,cdpatel@college.edu,Computer Applications,Professor,MCA-104,Theory of Computation,MCA,SCASFaculty123
+Dr. CD Patel,cdpatel@college.edu,Computer Applications,Professor & HOD,MCA-104,Theory of Computation,MCA,SCASFaculty123
 Prof. sanjaybhai patel,sanjaybhai@college.edu,Computer Applications,Associate Professor,MCA-105,Compiler Design,MCA,SCASFaculty123
+Dr. Radhika Sharma,radhika.sharma@college.edu,Data Science & AI,Professor,MCA-108,Machine Learning & Analytics,MCA,SCASFaculty123
+Prof. Vikram Malhotra,vikram.malhotra@college.edu,Computer Applications,Assistant Professor,MCA-106,Cloud Architecture & DevOps,MCA,SCASFaculty123
+Dr. Ananya Roy,ananya.roy@college.edu,Cybersecurity,Associate Professor,MCA-107,Network Security & Crypto,MCA,SCASFaculty123
+Prof. Rajesh Verma,rajesh.verma@college.edu,Software Engineering,Assistant Professor,MCA-101,Python Full Stack Web Dev,MCA,SCASFaculty123
+Prof. Neha Gupta,neha.gupta@college.edu,Computer Applications,Assistant Professor,MCA-103,Software Testing & QA,MCA,SCASFaculty123

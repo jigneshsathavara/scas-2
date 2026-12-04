@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+        <h2 class="panel-title" style="font-size: 1.5rem; font-weight: 700;">Faculty Assessment & Learning Gain Analytics</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem;">
+            Pedagogical effectiveness tracking & Hake's normalized learning gain (g) analysis across classes
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('faculty.record_assessment', subject_id=selected_subject.id if selected_subject else 1, unit_number=unit_number) }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">
+            <i data-lucide="edit-3"></i>
+            <span>Record / Upload Scores</span>
+        </a>
+        <a href="{{ url_for('faculty.download_class_assessment', subject_id=selected_subject.id if selected_subject else 1, unit_number=unit_number) }}" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">
+            <i data-lucide="download"></i>
+            <span>Export CSV</span>
+        </a>
+    </div>
+</div>
+
+{% if not subjects %}
+<div class="panel" style="padding: 2rem; text-align: center; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color);">
+    <i data-lucide="alert-circle" style="width: 48px; height: 48px; color: var(--color-warning); margin-bottom: 1rem;"></i>
+    <h3>No Teaching Subjects Assigned</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Please contact the administrator to map subjects to your faculty profile.</p>
+</div>
+{% else %}
+
+<div class="panel" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;">
+    <form method="GET" style="display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 220px;">
+            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; text-transform: uppercase;">
+                Select Subject
+            </label>
+            <select name="subject_id" onchange="this.form.submit()" style="width: 100%; padding: 0.55rem 0.85rem; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;">
+                {% for sub in subjects %}
+                <option value="{{ sub.id }}" {% if selected_subject and selected_subject.id == sub.id %}selected{% endif %}>
+                    {{ sub.code }} — {{ sub.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="flex: 1; min-width: 220px;">
+            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem; text-transform: uppercase;">
+                Select Syllabus Unit
+            </label>
+            <select name="unit_number" onchange="this.form.submit()" style="width: 100%; padding: 0.55rem 0.85rem; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;">
+                {% for u in units %}
+                <option value="{{ u.unit_number }}" {% if u.unit_number == unit_number %}selected{% endif %}>
+                    {{ u.title }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <noscript>
+                <button type="submit" class="btn-primary" style="padding: 0.55rem 1rem; border-radius: 8px; border: none; font-size: 0.9rem;">Apply</button>
+            </noscript>
+        </div>
+    </form>
+</div>
+
+<div class="card-grid" style="margin-bottom: 1.5rem;">
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Class Baseline (Pre)</h3>
+            <div class="value" style="color: var(--accent-primary);">{{ avg_pre_pct }}%</div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ pre_count }} Students Tested</p>
+        </div>
+        <div class="metric-icon indigo">
+            <i data-lucide="clipboard-list"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Class Mastery (Post)</h3>
+            <div class="value" style="color: var(--color-success);">{{ avg_post_pct }}%</div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ post_count }} Students Tested</p>
+        </div>
+        <div class="metric-icon success">
+            <i data-lucide="award"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Cohort Normalized Gain (g)</h3>
+            <div class="value" style="color: {% if avg_gain >= 0.7 %}var(--color-success){% elif avg_gain >= 0.3 %}var(--accent-primary){% else %}var(--color-warning){% endif %};">
+                {{ avg_gain }}
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ pedagogical_impact }}</p>
+        </div>
+        <div class="metric-icon {% if avg_gain >= 0.7 %}success{% elif avg_gain >= 0.3 %}indigo{% else %}warning{% endif %}">
+            <i data-lucide="trending-up"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Remedial Interventions</h3>
+            <div class="value" style="color: {% if remedial_count > 0 %}var(--color-danger){% else %}var(--color-success){% endif %};">
+                {{ remedial_count }}
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">Learners Requiring Support</p>
+        </div>
+        <div class="metric-icon {% if remedial_count > 0 %}danger{% else %}success{% endif %}">
+            <i data-lucide="alert-triangle"></i>
+        </div>
+    </div>
+</div>
+
+<div class="panel" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div style="font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i data-lucide="pie-chart" style="color: var(--accent-primary);"></i>
+        <span>Cohort Learning Gain Distribution:</span>
+    </div>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
+            High Gain (g &ge; 0.70): <strong>{{ high_gain_count }}</strong>
+        </span>
+        <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: var(--accent-primary); border: 1px solid rgba(139, 92, 246, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
+            Medium Gain (0.30 - 0.69): <strong>{{ medium_gain_count }}</strong>
+        </span>
+        <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: var(--color-warning); border: 1px solid rgba(245, 158, 11, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
+            Low Gain (&lt; 0.30): <strong>{{ low_gain_count }}</strong>
+        </span>
+    </div>
+</div>
+
+<div class="panel" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; overflow: hidden;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="users" style="color: var(--accent-primary);"></i>
+            <span>{{ unit_title }} — Student Cohort Performance Matrix</span>
+        </h3>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Total {{ student_evaluations|length }} Students</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="styled-table" style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                    <th style="padding: 10px 12px;">Roll No / USN</th>
+                    <th style="padding: 10px 12px;">Student Name</th>
+                    <th style="padding: 10px 12px;">Pre-Test (Baseline)</th>
+                    <th style="padding: 10px 12px;">Post-Test (Mastery)</th>
+                    <th style="padding: 10px 12px;">Growth (&Delta;%)</th>
+                    <th style="padding: 10px 12px;">Normalized Gain (g)</th>
+                    <th style="padding: 10px 12px;">Bloom's Mastery Band</th>
+                    <th style="padding: 10px 12px;">Remedial Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for se in student_evaluations %}
+                <tr style="border-bottom: 1px solid var(--border-color); {% if se.remedial_flag %}background: rgba(244, 63, 94, 0.03);{% endif %}">
+                    <td style="padding: 12px; font-weight: 700; color: var(--accent-primary);">
+                        {{ se.student.roll_no }}
+                    </td>
+                    <td style="padding: 12px; font-weight: 600; color: var(--text-primary);">
+                        {{ se.student.user.name }}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if se.pre_score is not none %}
+                            <span style="font-weight: 700;">{{ se.pre_score }} / 25</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">({{ se.pre_pct }}%)</span>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-style: italic;">Unattempted</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if se.post_score is not none %}
+                            <span style="font-weight: 700; color: var(--color-success);">{{ se.post_score }} / 25</span>
+                            <span style="font-size: 0.75rem; color: var(--color-success);">({{ se.post_pct }}%)</span>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-style: italic;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if se.abs_gain is not none %}
+                            <span style="font-weight: 700; color: {% if se.abs_gain > 0 %}var(--color-success){% else %}var(--color-danger){% endif %};">
+                                {% if se.abs_gain > 0 %}+{% endif %}{{ se.abs_gain }}%
+                            </span>
+                        {% else %}
+                            <span style="color: var(--text-secondary);">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if se.norm_gain is not none %}
+                            <div style="font-weight: 700;">{{ se.norm_gain }}</div>
+                            <div style="font-size: 0.75rem; color: {% if se.badge_class == 'success' %}var(--color-success){% elif se.badge_class == 'indigo' %}var(--accent-primary){% elif se.badge_class == 'warning' %}var(--color-warning){% else %}var(--color-danger){% endif %}; font-weight: 600;">
+                                {{ se.gain_label }}
+                            </div>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-size: 0.8rem;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        <span class="badge" style="background: var(--bg-tertiary); color: var(--text-primary); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">
+                            {{ se.mastery }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if se.remedial_flag %}
+                            <span class="badge" style="background: rgba(244, 63, 94, 0.15); color: var(--color-danger); border: 1px solid rgba(244, 63, 94, 0.3); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                <i data-lucide="alert-circle" style="width: 12px; height: 12px;"></i>
+                                Remedial Alert
+                            </span>
+                        {% else %}
+                            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">
+                                Satisfactory
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+

@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Smart College Analytics System</title>
     <script>
-        // Set theme immediately to prevent white flash
         (function() {
             let currentTheme = localStorage.getItem('theme');
             if (!currentTheme) {
@@ -15,34 +14,56 @@
             document.documentElement.setAttribute('data-theme', currentTheme);
         })();
     </script>
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
         .login-illustration {
+
             font-size: 4rem;
+
             margin-bottom: 1rem;
+
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+
             -webkit-background-clip: text;
+
             -webkit-text-fill-color: transparent;
+
             display: inline-block;
+
         }
+
         .demo-credentials {
+
             margin-top: 1.5rem;
+
             padding: 1rem;
+
             background: rgba(255, 255, 255, 0.03);
+
             border: 1px solid var(--border-color);
+
             border-radius: 12px;
+
             font-size: 0.8rem;
+
             color: var(--text-secondary);
+
         }
+
         .demo-credentials p {
+
             margin-bottom: 0.25rem;
+
         }
+
         .demo-credentials strong {
+
             color: var(--text-primary);
+
         }
-    </style>
+
+</style>
 </head>
 <body class="login-container">
     <canvas id="ambient-canvas"></canvas>
@@ -110,17 +131,14 @@
     </div>
 
     <script>
-        // Init Lucide
         lucide.createIcons();
         
-        // Quick access helper
         function quickLogin(username, password) {
             document.getElementById('username').value = username;
             document.getElementById('password').value = password;
             document.querySelector('form').submit();
         }
         
-        // Auto-dismiss flashes
         const toasts = document.querySelectorAll('.toast-alert');
         toasts.forEach(toast => {
             setTimeout(() => {

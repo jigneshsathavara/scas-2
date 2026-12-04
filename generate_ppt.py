@@ -9,29 +9,25 @@ from pptx.enum.shapes import MSO_SHAPE
 
 def create_presentation():
     prs = Presentation()
-    # Set slide dimensions to widescreen 16:9
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 
-    # Color Palette
-    BG_DARK = RGBColor(15, 23, 42)       # Slate 900
-    CARD_BG = RGBColor(30, 41, 59)       # Slate 800
-    NAVY_PRIMARY = RGBColor(26, 54, 93)   # #1A365D
-    BLUE_ACCENT = RGBColor(49, 130, 206) # #3182CE
-    TEXT_LIGHT = RGBColor(248, 250, 252)  # White/Slate 50
-    TEXT_MUTED = RGBColor(148, 163, 184)  # Slate 400
+    BG_DARK = RGBColor(15, 23, 42)
+    CARD_BG = RGBColor(30, 41, 59)
+    NAVY_PRIMARY = RGBColor(26, 54, 93)
+    BLUE_ACCENT = RGBColor(49, 130, 206)
+    TEXT_LIGHT = RGBColor(248, 250, 252)
+    TEXT_MUTED = RGBColor(148, 163, 184)
     TEXT_DARK = RGBColor(30, 41, 59)
 
     blank_slide_layout = prs.slide_layouts[6]
 
     def add_header(slide, title_text, category_text="SCAS - PROJECT PRESENTATION"):
-        # Header background banner
         banner = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.1))
         banner.fill.solid()
         banner.fill.fore_color.rgb = NAVY_PRIMARY
         banner.line.fill.background()
 
-        # Category text
         txBox = slide.shapes.add_textbox(Inches(0.8), Inches(0.12), Inches(11.7), Inches(0.3))
         tf = txBox.text_frame
         tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
@@ -42,7 +38,6 @@ def create_presentation():
         p.font.color.rgb = BLUE_ACCENT
         p.font.name = 'Segoe UI'
 
-        # Main Title text
         txBox2 = slide.shapes.add_textbox(Inches(0.8), Inches(0.42), Inches(11.7), Inches(0.55))
         tf2 = txBox2.text_frame
         tf2.margin_left = tf2.margin_top = tf2.margin_right = tf2.margin_bottom = 0
@@ -53,7 +48,6 @@ def create_presentation():
         p2.font.color.rgb = TEXT_LIGHT
         p2.font.name = 'Segoe UI'
 
-        # Footer
         tx_foot = slide.shapes.add_textbox(Inches(0.8), Inches(7.1), Inches(11.7), Inches(0.3))
         p_f = tx_foot.text_frame.paragraphs[0]
         p_f.text = "Smart College Analytics System (SCAS) | Department of Computer Science & Applications"
@@ -61,16 +55,12 @@ def create_presentation():
         p_f.font.color.rgb = TEXT_MUTED
         p_f.font.name = 'Segoe UI'
 
-    # -------------------------------------------------------------
-    # SLIDE 1: Title Slide
-    # -------------------------------------------------------------
     slide1 = prs.slides.add_slide(blank_slide_layout)
     bg1 = slide1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(7.5))
     bg1.fill.solid()
     bg1.fill.fore_color.rgb = BG_DARK
     bg1.line.fill.background()
 
-    # Title box
     tb = slide1.shapes.add_textbox(Inches(1.0), Inches(2.0), Inches(11.333), Inches(2.0))
     p = tb.text_frame.paragraphs[0]
     p.text = "SMART COLLEGE ANALYTICS SYSTEM"
@@ -85,13 +75,11 @@ def create_presentation():
     p_sub.font.color.rgb = BLUE_ACCENT
     p_sub.font.name = 'Segoe UI'
 
-    # Divider line
     line = slide1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(1.0), Inches(4.3), Inches(11.333), Inches(0.04))
     line.fill.solid()
     line.fill.fore_color.rgb = BLUE_ACCENT
     line.line.fill.background()
 
-    # Presenter Details
     tb_meta = slide1.shapes.add_textbox(Inches(1.0), Inches(4.7), Inches(11.333), Inches(2.0))
     p_m1 = tb_meta.text_frame.paragraphs[0]
     p_m1.text = "A Project Presentation Submitted for Master of Computer Applications (MCA)"
@@ -106,9 +94,6 @@ def create_presentation():
     p_m2.font.color.rgb = TEXT_LIGHT
     p_m2.font.name = 'Segoe UI'
 
-    # -------------------------------------------------------------
-    # SLIDE 2: 1. INTRODUCTION
-    # -------------------------------------------------------------
     slide2 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide2, "1. INTRODUCTION & OVERVIEW", "1. INTRODUCTION")
 
@@ -136,13 +121,9 @@ def create_presentation():
         p_b.font.color.rgb = TEXT_DARK
         p_b.space_after = Pt(10)
 
-    # -------------------------------------------------------------
-    # SLIDE 3: 1.1 Project Profile & 1.2 About Organization
-    # -------------------------------------------------------------
     slide3 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide3, "1.1 Project Profile & 1.2 About the Organization", "1. INTRODUCTION")
 
-    # Left Card (Project Profile)
     card1 = slide3.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(1.5), Inches(5.7), Inches(5.2))
     card1.fill.solid()
     card1.fill.fore_color.rgb = RGBColor(241, 245, 249)
@@ -179,7 +160,6 @@ def create_presentation():
         r2.font.color.rgb = TEXT_DARK
         p_i.space_after = Pt(6)
 
-    # Right Card (About Organization)
     card2 = slide3.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.8), Inches(1.5), Inches(5.7), Inches(5.2))
     card2.fill.solid()
     card2.fill.fore_color.rgb = RGBColor(241, 245, 249)
@@ -207,16 +187,12 @@ def create_presentation():
         p_o.font.color.rgb = TEXT_DARK
         p_o.space_after = Pt(10)
 
-    # -------------------------------------------------------------
-    # SLIDE 4: 2. SYSTEM STUDY AND ANALYSIS - Problem & Existing System
-    # -------------------------------------------------------------
     slide4 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide4, "2.1 Problem Statement & 2.2 Existing System", "2. SYSTEM STUDY AND ANALYSIS")
 
-    # Card 1: Problem Statement
     c1 = slide4.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(1.5), Inches(5.7), Inches(5.2))
     c1.fill.solid()
-    c1.fill.fore_color.rgb = RGBColor(254, 242, 242) # Light red tint
+    c1.fill.fore_color.rgb = RGBColor(254, 242, 242)
     c1.line.color.rgb = RGBColor(239, 68, 68)
 
     t1 = c1.text_frame
@@ -242,7 +218,6 @@ def create_presentation():
         p_p.font.color.rgb = TEXT_DARK
         p_p.space_after = Pt(6)
 
-    # Card 2: Existing System & Drawbacks
     c2 = slide4.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.8), Inches(1.5), Inches(5.7), Inches(5.2))
     c2.fill.solid()
     c2.fill.fore_color.rgb = RGBColor(254, 242, 242)
@@ -272,13 +247,9 @@ def create_presentation():
         p_d.font.color.rgb = TEXT_DARK
         p_d.space_after = Pt(6)
 
-    # -------------------------------------------------------------
-    # SLIDE 5: 2.3 Proposed System & Comparison Study
-    # -------------------------------------------------------------
     slide5 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide5, "2.3 Proposed System & 2.3.1 Comparison Study", "2. SYSTEM STUDY AND ANALYSIS")
 
-    # Table comparing Existing vs Proposed
     rows, cols = 7, 3
     left, top, width, height = Inches(0.8), Inches(1.5), Inches(11.7), Inches(5.2)
     table_shape = slide5.shapes.add_table(rows, cols, left, top, width, height)
@@ -322,9 +293,6 @@ def create_presentation():
                 p.font.bold = True
                 p.font.color.rgb = NAVY_PRIMARY
 
-    # -------------------------------------------------------------
-    # SLIDE 6: 2.3.2 System Modules
-    # -------------------------------------------------------------
     slide6 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide6, "2.3.2 System Modules Breakdown", "2. SYSTEM STUDY AND ANALYSIS")
 
@@ -356,13 +324,9 @@ def create_presentation():
         r2.font.color.rgb = TEXT_DARK
         p.space_after = Pt(8)
 
-    # -------------------------------------------------------------
-    # SLIDE 7: 3. DEVELOPMENT ENVIRONMENT - Requirements
-    # -------------------------------------------------------------
     slide7 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide7, "3.1 Hardware & 3.2 Software Requirements", "3. DEVELOPMENT ENVIRONMENT")
 
-    # Left Box: Hardware
     card_h = slide7.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(1.5), Inches(5.7), Inches(5.2))
     card_h.fill.solid()
     card_h.fill.fore_color.rgb = RGBColor(241, 245, 249)
@@ -398,7 +362,6 @@ def create_presentation():
         r2.font.color.rgb = TEXT_DARK
         p_i.space_after = Pt(10)
 
-    # Right Box: Software
     card_s = slide7.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.8), Inches(1.5), Inches(5.7), Inches(5.2))
     card_s.fill.solid()
     card_s.fill.fore_color.rgb = RGBColor(241, 245, 249)
@@ -435,13 +398,9 @@ def create_presentation():
         r2.font.color.rgb = TEXT_DARK
         p_i.space_after = Pt(8)
 
-    # -------------------------------------------------------------
-    # SLIDE 8: 3.3 Programming Environment - Front-End & Back-End
-    # -------------------------------------------------------------
     slide8 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide8, "3.3 Programming Environment (Front-End & Back-End)", "3. DEVELOPMENT ENVIRONMENT")
 
-    # Left: Front-End
     card_fe = slide8.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(1.5), Inches(5.7), Inches(5.2))
     card_fe.fill.solid()
     card_fe.fill.fore_color.rgb = RGBColor(241, 245, 249)
@@ -477,7 +436,6 @@ def create_presentation():
         r2.font.color.rgb = TEXT_DARK
         p_i.space_after = Pt(6)
 
-    # Right: Back-End
     card_be = slide8.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.8), Inches(1.5), Inches(5.7), Inches(5.2))
     card_be.fill.solid()
     card_be.fill.fore_color.rgb = RGBColor(241, 245, 249)
@@ -513,9 +471,6 @@ def create_presentation():
         r2.font.color.rgb = TEXT_DARK
         p_i.space_after = Pt(6)
 
-    # -------------------------------------------------------------
-    # SLIDE 9: Conclusion & Summary
-    # -------------------------------------------------------------
     slide9 = prs.slides.add_slide(blank_slide_layout)
     add_header(slide9, "SUMMARY & CONCLUSION", "PROJECT SUMMARY")
 
@@ -545,7 +500,6 @@ def create_presentation():
         p_b.font.color.rgb = TEXT_DARK
         p_b.space_after = Pt(10)
 
-    # Save presentation
     ppt_path = os.path.join(os.getcwd(), "SCAS_Project_Presentation.pptx")
     prs.save(ppt_path)
     print(f"Presentation successfully created at: {ppt_path}")

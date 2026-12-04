@@ -22,7 +22,6 @@ def role_required(roles):
                 return redirect(url_for('auth.login'))
             if session.get('role') not in roles:
                 flash('You do not have permission to view this page.', 'danger')
-                # Redirect based on actual role
                 actual_role = session.get('role')
                 if actual_role == 'admin':
                     return redirect(url_for('admin.dashboard'))
@@ -89,7 +88,6 @@ def forgot_password():
             token = serializer.dumps(email, salt='password-reset-salt')
             reset_link = url_for('auth.reset_password', token=token, _external=True)
             
-            # Send email
             send_reset_link_email(email, user.name, reset_link)
             flash('A password reset link has been sent to your email. Check sent_emails.log!', 'success')
             return redirect(url_for('auth.login'))
@@ -103,7 +101,6 @@ def reset_password(token):
     from itsdangerous import URLSafeTimedSerializer
     serializer = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
     try:
-        # Link valid for 1 hour (3600 seconds)
         email = serializer.loads(token, salt='password-reset-salt', max_age=3600)
     except Exception:
         flash('The password reset link is invalid or has expired.', 'danger')
@@ -160,7 +157,6 @@ def change_password():
         db.session.commit()
         
         flash('Your password has been changed successfully.', 'success')
-        # Redirect to appropriate dashboard
         if user.role == 'admin':
             return redirect(url_for('admin.dashboard'))
         elif user.role == 'faculty':

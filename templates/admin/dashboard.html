@@ -45,7 +45,6 @@
     </div>
 </div>
 
-<!-- Aggregated Metrics Grid -->
 <div class="card-grid">
     <div class="metric-card">
         <div class="metric-info">
@@ -88,7 +87,6 @@
     </div>
 </div>
 
-<!-- Analytics Chart Section -->
 <div class="chart-grid">
     <div class="panel">
         <div class="panel-header">
@@ -158,7 +156,6 @@
 
 {% block scripts %}
 <script>
-    // Get colors based on CSS Custom Properties
     function getThemeColor(variable) {
         return getComputedStyle(document.documentElement).getPropertyValue(variable).strip || 
                getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
@@ -172,7 +169,6 @@
     const textSecondary = getThemeColor('--text-secondary');
     const borderColor = getThemeColor('--border-color');
 
-    // 1. Enrollment Chart
     const courseLabels = {{ course_labels | tojson }};
     const courseCounts = {{ course_student_counts | tojson }};
     
@@ -210,7 +206,6 @@
         }
     });
 
-    // 2. Fees Doughnut Chart
     const totalCollected = {{ total_collected }};
     const totalPending = {{ total_pending }};
     

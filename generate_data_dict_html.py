@@ -1,7 +1,3 @@
-"""
-Generate an interactive, printable HTML version of the SCAS Data Dictionary
-that mirrors the demo specification design.
-"""
 
 import json
 from generate_data_dictionary import DATA_DICTIONARY_TABLES, DEMO_TABLE

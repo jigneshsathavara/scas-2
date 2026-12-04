@@ -4,7 +4,8 @@ from io import StringIO, TextIOWrapper
 import random
 import string
 from datetime import datetime, date
-from models.models import db, User, Course, Batch, Subject, StudentProfile, FacultyProfile, FeePayment, Result, Attendance, LeaveApplication
+from models.models import db, User, Course, Batch, Subject, StudentProfile, FacultyProfile, FeePayment, Result, Attendance, LeaveApplication, TestAssessment
+from assessment_data import get_units_for_subject, calculate_normalized_gain, determine_mastery_level
 from routes.auth import role_required
 
 admin_bp = Blueprint('admin', __name__)
@@ -12,20 +13,16 @@ admin_bp = Blueprint('admin', __name__)
 @admin_bp.route('/dashboard')
 @role_required(['admin'])
 def dashboard():
-    # Gather aggregate metrics
     total_students = StudentProfile.query.count()
     total_faculty = FacultyProfile.query.count()
     total_courses = Course.query.count()
     
-    # Financial statistics
     payments = FeePayment.query.all()
     total_collected = sum(p.amount for p in payments if p.status == 'Paid')
     total_pending = sum(p.amount for p in payments if p.status == 'Pending')
     
-    # Recent users for activity feed
     recent_users = User.query.order_by(User.created_at.desc()).limit(5).all()
     
-    # JSON-like structures for Chart.js
     courses = Course.query.all()
     course_labels = [c.code for c in courses]
     course_student_counts = [len(c.students) for c in courses]
@@ -41,8 +38,6 @@ def dashboard():
         course_labels=course_labels,
         course_student_counts=course_student_counts
     )
-
-# ================= USER MANAGEMENT =================
 
 @admin_bp.route('/users', methods=['GET', 'POST'])
 @role_required(['admin'])
@@ -62,7 +57,6 @@ def users():
             password = request.form.get('password')
             role = request.form.get('role')
             
-            # Check duplicates
             if User.query.filter_by(username=username).first():
                 flash('Username already exists.', 'danger')
                 return redirect(url_for('admin.users'))
@@ -73,7 +67,7 @@ def users():
             new_user = User(username=username, name=name, email=email, role=role)
             new_user.set_password(password)
             db.session.add(new_user)
-            db.session.flush() # Populate ID
+            db.session.flush()
             
             if role == 'faculty':
                 dept = request.form.get('department').strip()
@@ -97,9 +91,8 @@ def users():
                     batch_id=batch_id, course_id=course_id, phone=phone
                 )
                 db.session.add(stud_profile)
-                db.session.flush() # Populate ID for SQLite
+                db.session.flush()
                 
-                # Setup a default fee payment record for analytics testing
                 fee_payment = FeePayment(
                     student_id=stud_profile.id, amount=45000.0, 
                     status='Pending', receipt_no=f"REC-{roll_no}-DEF"
@@ -108,7 +101,6 @@ def users():
                 
             db.session.commit()
             
-            # Trigger credentials email for manually created user
             from email_utils import send_credentials_email
             send_credentials_email(email, name, role, username, password)
             
@@ -151,7 +143,6 @@ def users():
             user_id = request.form.get('user_id')
             user = User.query.get(user_id)
             if user:
-                # Student profiles need custom deletion cleanups (cascade will do it mostly)
                 name = user.name
                 db.session.delete(user)
                 db.session.commit()
@@ -169,8 +160,6 @@ def users():
         courses=courses,
         batches=batches
     )
-
-# ================= ACADEMIC SETUP =================
 
 @admin_bp.route('/courses', methods=['GET', 'POST'])
 @role_required(['admin'])
@@ -231,8 +220,6 @@ def courses():
         subjects=all_subjects,
         faculties=faculties
     )
-
-# ================= CSV REPORTS DOWNLOAD =================
 
 @admin_bp.route('/reports/users')
 @role_required(['admin'])
@@ -325,7 +312,6 @@ def upload_students_csv():
                 
             username = email.lower()
             
-            # Check duplicates
             if User.query.filter((User.username == username) | (User.email == email)).first():
                 skipped_count += 1
                 continue
@@ -333,7 +319,6 @@ def upload_students_csv():
                 skipped_count += 1
                 continue
                 
-            # Resolve Course & Batch
             course = Course.query.filter_by(code=course_code).first()
             if not course:
                 skipped_count += 1
@@ -343,7 +328,6 @@ def upload_students_csv():
                 skipped_count += 1
                 continue
                 
-            # Generate default password and create account
             temp_pass = row.get('password', '').strip()
             if not temp_pass:
                 temp_pass = "SCASStudent123"
@@ -352,7 +336,6 @@ def upload_students_csv():
             db.session.add(new_user)
             db.session.flush()
             
-            # Create StudentProfile
             profile = StudentProfile(
                 user_id=new_user.id, roll_no=roll_no, 
                 batch_id=batch.id, course_id=course.id, phone=phone
@@ -360,14 +343,12 @@ def upload_students_csv():
             db.session.add(profile)
             db.session.flush()
             
-            # Add default billing
             payment = FeePayment(
                 student_id=profile.id, amount=65000.0, 
                 status='Pending', receipt_no=f"REC-{roll_no}-CSV"
             )
             db.session.add(payment)
             
-            # Trigger email
             from email_utils import send_credentials_email
             send_credentials_email(email, name, 'student', username, temp_pass)
             success_count += 1
@@ -424,18 +405,15 @@ def upload_faculty_csv():
                 
             username = email.lower()
             
-            # Check duplicates
             if User.query.filter((User.username == username) | (User.email == email)).first():
                 skipped_count += 1
                 continue
                 
-            # Resolve Course
             course = Course.query.filter_by(code=course_code).first()
             if not course:
                 skipped_count += 1
                 continue
                 
-            # Generate default password and create account
             temp_pass = row.get('password', '').strip()
             if not temp_pass:
                 temp_pass = "SCASFaculty123"
@@ -444,11 +422,9 @@ def upload_faculty_csv():
             db.session.add(new_user)
             db.session.flush()
             
-            # Create FacultyProfile
             profile = FacultyProfile(user_id=new_user.id, department=dept, designation=desig)
             db.session.add(profile)
             
-            # Check if Subject exists, update instructor; else create
             subject = Subject.query.filter_by(code=sub_code).first()
             if subject:
                 subject.faculty_id = new_user.id
@@ -459,7 +435,6 @@ def upload_faculty_csv():
                 )
                 db.session.add(subject)
                 
-            # Trigger email
             from email_utils import send_credentials_email
             send_credentials_email(email, name, 'faculty', username, temp_pass)
             success_count += 1
@@ -513,20 +488,17 @@ def upload_subjects_csv():
                 skipped_count += 1
                 continue
                 
-            # Resolve Course
             course = Course.query.filter_by(code=course_code).first()
             if not course:
                 skipped_count += 1
                 continue
                 
-            # Resolve Faculty user
             faculty = User.query.filter_by(email=fac_email, role='faculty').first()
             if not faculty:
                 missing_faculties.append(fac_email)
                 skipped_count += 1
                 continue
                 
-            # Check if Subject exists, update name, course, and faculty; else create
             subject = Subject.query.filter_by(code=sub_code).first()
             if subject:
                 subject.name = sub_name
@@ -556,12 +528,10 @@ def upload_subjects_csv():
 @role_required(['admin'])
 def send_credentials(user_id):
     user = User.query.get_or_404(user_id)
-    # Generate temporary password
     temp_pass = "SCAS-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=5))
     user.set_password(temp_pass)
     db.session.commit()
     
-    # Trigger email
     from email_utils import send_credentials_email
     send_credentials_email(user.email, user.name, user.role, user.username, temp_pass, is_reset=True)
     
@@ -705,7 +675,6 @@ def upload_results_csv():
                 skipped_count += 1
                 continue
                 
-            # Resolve student
             student = StudentProfile.query.filter_by(roll_no=roll_no).first()
             if not student:
                 missing_students.append(roll_no)
@@ -734,14 +703,12 @@ def upload_results_csv():
                     skipped_count += 1
                     continue
                     
-                # Resolve subject
                 subject = Subject.query.filter_by(code=sub_code).first()
                 if not subject:
                     missing_subjects.append(sub_code)
                     skipped_count += 1
                     continue
                     
-                # Check if Result exists, update it; else create
                 res = Result.query.filter_by(student_id=student.id, subject_id=subject.id, semester=semester).first()
                 if res:
                     res.marks_obtained = marks_obtained
@@ -935,4 +902,117 @@ def leave_action(leave_id, action):
         
     db.session.commit()
     return redirect(url_for('admin.leaves'))
+
+@admin_bp.route('/assessment-analytics')
+@role_required(['admin'])
+def assessment_analytics():
+    courses = Course.query.all()
+    subjects = Subject.query.all()
+    
+    total_assessments = TestAssessment.query.count()
+    pre_assessments = TestAssessment.query.filter_by(test_type='pre-test').all()
+    post_assessments = TestAssessment.query.filter_by(test_type='post-test').all()
+    
+    total_pre_pct = sum(a.percentage for a in pre_assessments)
+    total_post_pct = sum(a.percentage for a in post_assessments)
+    
+    avg_inst_pre = round(total_pre_pct / len(pre_assessments), 1) if pre_assessments else 0.0
+    avg_inst_post = round(total_post_pct / len(post_assessments), 1) if post_assessments else 0.0
+    
+    subject_analytics = []
+    inst_total_gain = 0.0
+    inst_gain_count = 0
+    
+    for sub in subjects:
+        units = get_units_for_subject(sub.code)
+        sub_pre = TestAssessment.query.filter_by(subject_id=sub.id, test_type='pre-test').all()
+        sub_post = TestAssessment.query.filter_by(subject_id=sub.id, test_type='post-test').all()
+        
+        sub_pre_avg = round(sum(p.percentage for p in sub_pre) / len(sub_pre), 1) if sub_pre else 0.0
+        sub_post_avg = round(sum(p.percentage for p in sub_post) / len(sub_post), 1) if sub_post else 0.0
+        
+        g = 0.0
+        status = "Pending"
+        badge_class = "secondary"
+        if sub_pre and sub_post:
+            g, status, badge_class, _ = calculate_normalized_gain(sub_pre_avg, sub_post_avg)
+            inst_total_gain += g
+            inst_gain_count += 1
+            
+        subject_analytics.append({
+            'subject': sub,
+            'course': sub.course,
+            'faculty': User.query.get(sub.faculty_id),
+            'pre_count': len(sub_pre),
+            'post_count': len(sub_post),
+            'pre_avg': sub_pre_avg,
+            'post_avg': sub_post_avg,
+            'gain': g,
+            'status': status,
+            'badge_class': badge_class
+        })
+        
+    inst_avg_gain = round(inst_total_gain / inst_gain_count, 3) if inst_gain_count > 0 else 0.0
+    
+    if inst_avg_gain >= 0.70:
+        inst_rating = "Exemplary Curricular Outcome"
+        inst_badge = "success"
+    elif inst_avg_gain >= 0.30:
+        inst_rating = "Satisfactory Academic Progress"
+        inst_badge = "indigo"
+    elif inst_gain_count > 0:
+        inst_rating = "Remedial Intervention Recommended"
+        inst_badge = "warning"
+    else:
+        inst_rating = "Assessments in Progress"
+        inst_badge = "secondary"
+        
+    return render_template(
+        'admin/assessment_analytics.html',
+        courses=courses,
+        subjects=subjects,
+        total_assessments=total_assessments,
+        avg_inst_pre=avg_inst_pre,
+        avg_inst_post=avg_inst_post,
+        inst_avg_gain=inst_avg_gain,
+        inst_rating=inst_rating,
+        inst_badge=inst_badge,
+        subject_analytics=subject_analytics
+    )
+
+@admin_bp.route('/assessment-analytics/download')
+@role_required(['admin'])
+def download_institutional_assessment():
+    si = StringIO()
+    cw = csv.writer(si)
+    cw.writerow([
+        'Course Code', 'Course Name', 'Subject Code', 'Subject Name',
+        'Faculty In-Charge', 'Pre-Test Count', 'Pre-Test Avg %',
+        'Post-Test Count', 'Post-Test Avg %', "Hake's Normalized Gain (g)",
+        'Pedagogical Rating'
+    ])
+    
+    subjects = Subject.query.all()
+    for sub in subjects:
+        sub_pre = TestAssessment.query.filter_by(subject_id=sub.id, test_type='pre-test').all()
+        sub_post = TestAssessment.query.filter_by(subject_id=sub.id, test_type='post-test').all()
+        
+        pre_avg = round(sum(p.percentage for p in sub_pre) / len(sub_pre), 1) if sub_pre else 0.0
+        post_avg = round(sum(p.percentage for p in sub_post) / len(sub_post), 1) if sub_post else 0.0
+        
+        g = 0.0
+        status = "Pending"
+        if sub_pre and sub_post:
+            g, status, _, _ = calculate_normalized_gain(pre_avg, post_avg)
+            
+        cw.writerow([
+            sub.course.code, sub.course.name, sub.code, sub.name,
+            (User.query.get(sub.faculty_id).name if User.query.get(sub.faculty_id) else 'Unassigned'),
+            len(sub_pre), pre_avg, len(sub_post), post_avg, g, status
+        ])
+        
+    output = make_response(si.getvalue())
+    output.headers["Content-Disposition"] = "attachment; filename=institutional_assessment_analytics.csv"
+    output.headers["Content-type"] = "text/csv"
+    return output
 
