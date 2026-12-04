@@ -4,7 +4,7 @@ from flask import Flask, redirect, url_for, session, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from models.models import db, User
-
+ 
 is_serverless = bool(
     os.environ.get('VERCEL') or 
     os.environ.get('VERCEL_ENV') or 
